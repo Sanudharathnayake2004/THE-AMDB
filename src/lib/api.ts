@@ -1,0 +1,264 @@
+import { Album, Track, Review } from "@/types/music";
+import { CURATED_ALBUMS } from "./curatedAlbums";
+
+const DEEZER_BASE_URL = "https://api.deezer.com";
+
+export function enrichAlbumWithIMDbData(album: Album, rank?: number): Album {
+  if (album.imdbRating && album.imdbVotes) {
+    return album;
+  }
+
+  const fans = album.fans || 15000;
+  const hash = String(album.id)
+    .split("")
+    .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+
+  const baseRating = 7.5 + ((hash % 24) / 10);
+  const rating = Number(Math.min(9.8, Math.max(7.2, baseRating)).toFixed(1));
+  const votes = Math.floor(fans * 1.5 + (hash * 370) % 200000 + 15000);
+
+  const fallbackReviews: Review[] = [
+    {
+      id: `rev-${album.id}-1`,
+      author: "AudioCinephile_01",
+      rating: Math.min(10, Math.floor(rating) + (hash % 2 === 0 ? 1 : 0)),
+      title: "An essential record that stands the test of time",
+      content: `${album.title} by ${album.artist?.name} remains an incredible tour de force in modern music production, songwriting, and artistic identity.`,
+      date: "2024-02-14",
+      helpfulCount: 142 + (hash % 200),
+    },
+    {
+      id: `rev-${album.id}-2`,
+      author: "TapeArchivist",
+      rating: Math.max(7, Math.floor(rating)),
+      title: "Phenomenal execution from start to finish",
+      content: `The vocal performances, production layers, and emotional depth on this project are captivating. A must-listen for anyone who appreciates great sound engineering.`,
+      date: "2024-04-02",
+      helpfulCount: 88 + (hash % 100),
+    },
+  ];
+
+  return {
+    ...album,
+    imdbRating: rating,
+    imdbVotes: votes,
+    popularityRank: rank || (album.popularityRank ?? (hash % 100) + 1),
+    synopsis:
+      album.synopsis ||
+      `Critically acclaimed studio release by ${album.artist?.name || "the artist"}, featuring standout tracks, signature production, and defining cultural moments that captivated listeners worldwide upon its release.`,
+    trivia: album.trivia || [
+      `Recorded across multiple sessions and produced under ${album.label || "major independent labels"}.`,
+      `Achieved widespread critical praise and commercial chart success upon its official debut.`,
+    ],
+    reviews: album.reviews || fallbackReviews,
+  };
+}
+
+function formatDeezerAlbum(item: any, rank?: number): Album {
+  const formatted: Album = {
+    id: item.id,
+    title: item.title,
+    upc: item.upc,
+    link: item.link,
+    share: item.share,
+    cover: item.cover_xl || item.cover_big || item.cover_medium || item.cover,
+    cover_small: item.cover_small,
+    cover_medium: item.cover_medium,
+    cover_big: item.cover_big,
+    cover_xl: item.cover_xl || item.cover_big,
+    label: item.label,
+    nb_tracks: item.nb_tracks,
+    duration: item.duration,
+    fans: item.fans,
+    release_date: item.release_date || "2020-01-01",
+    record_type: item.record_type,
+    explicit_lyrics: item.explicit_lyrics,
+    artist: {
+      id: item.artist?.id || 0,
+      name: item.artist?.name || "Unknown Artist",
+      picture: item.artist?.picture,
+      picture_medium: item.artist?.picture_medium,
+      picture_big: item.artist?.picture_big,
+      picture_xl: item.artist?.picture_xl,
+    },
+    genres: item.genres,
+    tracks: item.tracks
+      ? {
+          data: item.tracks.data.map((t: any) => ({
+            id: t.id,
+            title: t.title,
+            title_short: t.title_short,
+            duration: t.duration,
+            track_position: t.track_position,
+            rank: t.rank,
+            explicit_lyrics: t.explicit_lyrics,
+            preview: t.preview,
+            artist: t.artist ? { id: t.artist.id, name: t.artist.name } : undefined,
+          })),
+        }
+      : undefined,
+  };
+
+  return enrichAlbumWithIMDbData(formatted, rank);
+}
+
+export async function getTrendingAlbums(): Promise<Album[]> {
+  try {
+    const res = await fetch(`${DEEZER_BASE_URL}/chart/0/albums`, {
+      next: { revalidate: 3600 },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.data && data.data.length > 0) {
+        return data.data.map((item: any, idx: number) =>
+          formatDeezerAlbum(item, idx + 1)
+        );
+      }
+    }
+  } catch (err) {
+    console.error("Error fetching trending albums:", err);
+  }
+  return CURATED_ALBUMS.slice(0, 10).map((a, i) => enrichAlbumWithIMDbData(a, i + 1));
+}
+
+export async function getTopRatedAlbums(): Promise<Album[]> {
+  try {
+    const searchQueries = [
+      "Pink Floyd",
+      "The Beatles",
+      "Michael Jackson",
+      "Daft Punk",
+      "Fleetwood Mac",
+      "Radiohead",
+      "Kendrick Lamar",
+      "Nirvana",
+    ];
+    const promises = searchQueries.map(async (query) => {
+      const res = await fetch(
+        `${DEEZER_BASE_URL}/search/album?q=${encodeURIComponent(query)}&limit=3`,
+        { next: { revalidate: 3600 } }
+      );
+      if (res.ok) {
+        const d = await res.json();
+        return d.data || [];
+      }
+      return [];
+    });
+
+    const results = await Promise.all(promises);
+    const flattened = results.flat();
+
+    if (flattened.length > 0) {
+      const unique = Array.from(new Map(flattened.map((a: any) => [a.id, a])).values());
+      const mapped = unique.map((item: any, idx: number) =>
+        formatDeezerAlbum(item, idx + 1)
+      );
+
+      const combined = [...CURATED_ALBUMS];
+      for (const alb of mapped) {
+        if (!combined.some((c) => String(c.id) === String(alb.id))) {
+          combined.push(alb);
+        }
+      }
+      return combined.sort((a, b) => (b.imdbRating || 0) - (a.imdbRating || 0));
+    }
+  } catch (err) {
+    console.error("Error fetching top rated albums:", err);
+  }
+
+  return CURATED_ALBUMS.sort((a, b) => (b.imdbRating || 0) - (a.imdbRating || 0));
+}
+
+export async function searchAlbums(query: string): Promise<Album[]> {
+  if (!query || query.trim() === "") return [];
+
+  try {
+    const res = await fetch(
+      `${DEEZER_BASE_URL}/search/album?q=${encodeURIComponent(query)}&limit=25`,
+      { cache: "no-store" }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.data && data.data.length > 0) {
+        return data.data.map((item: any, idx: number) =>
+          formatDeezerAlbum(item, idx + 1)
+        );
+      }
+    }
+  } catch (err) {
+    console.error("Error searching albums:", err);
+  }
+
+  const q = query.toLowerCase();
+  return CURATED_ALBUMS.filter(
+    (a) =>
+      a.title.toLowerCase().includes(q) ||
+      a.artist.name.toLowerCase().includes(q) ||
+      (a.genres?.data?.some((g) => g.name.toLowerCase().includes(q)) ?? false)
+  ).map((a, i) => enrichAlbumWithIMDbData(a, i + 1));
+}
+
+export async function getAlbumById(id: string | number): Promise<Album | null> {
+  const curatedMatch = CURATED_ALBUMS.find((a) => String(a.id) === String(id));
+
+  try {
+    const res = await fetch(`${DEEZER_BASE_URL}/album/${id}`, {
+      next: { revalidate: 3600 },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && !data.error) {
+        const enriched = formatDeezerAlbum(data);
+        if (curatedMatch) {
+          return {
+            ...enriched,
+            synopsis: curatedMatch.synopsis || enriched.synopsis,
+            trivia: curatedMatch.trivia || enriched.trivia,
+            reviews: curatedMatch.reviews || enriched.reviews,
+            imdbRating: curatedMatch.imdbRating || enriched.imdbRating,
+            imdbVotes: curatedMatch.imdbVotes || enriched.imdbVotes,
+          };
+        }
+        return enriched;
+      }
+    }
+  } catch (err) {
+    console.error(`Error fetching album ${id}:`, err);
+  }
+
+  if (curatedMatch) {
+    return enrichAlbumWithIMDbData(curatedMatch);
+  }
+
+  return null;
+}
+
+export async function getArtistDetails(artistId: string | number): Promise<{
+  artist: any;
+  albums: Album[];
+}> {
+  try {
+    const [artistRes, albumsRes] = await Promise.all([
+      fetch(`${DEEZER_BASE_URL}/artist/${artistId}`),
+      fetch(`${DEEZER_BASE_URL}/artist/${artistId}/albums?limit=20`),
+    ]);
+
+    let artistData = null;
+    let albumsData: Album[] = [];
+
+    if (artistRes.ok) {
+      artistData = await artistRes.json();
+    }
+    if (albumsRes.ok) {
+      const albJson = await albumsRes.json();
+      albumsData = (albJson.data || []).map((a: any, i: number) =>
+        formatDeezerAlbum(a, i + 1)
+      );
+    }
+
+    return { artist: artistData, albums: albumsData };
+  } catch (err) {
+    console.error("Error fetching artist details:", err);
+    return { artist: null, albums: [] };
+  }
+}
