@@ -4,91 +4,54 @@ import React from "react";
 import Link from "next/link";
 import { useMusic } from "@/context/MusicContext";
 import AlbumCard from "@/components/AlbumCard";
-import RatingModal from "@/components/RatingModal";
-import { RedScribble, BlimpArrow } from "@/components/BlimpDecorations";
-import {
-  Bookmark,
-  Trash2,
-  Disc,
-} from "lucide-react";
+import { RedScribble } from "@/components/BlimpDecorations";
+import { Trash2 } from "lucide-react";
 
 export default function WatchlistPage() {
   const { watchlist, toggleWatchlist } = useMusic();
 
-  const totalTracks = watchlist.reduce(
-    (acc, alb) => acc + (alb.nb_tracks || alb.tracks?.data?.length || 10),
-    0
-  );
-
   return (
-    <div className="max-w-[1400px] mx-auto px-4 py-8 font-mono">
-      {/* Header */}
-      <div className="border-b border-[#242424] pb-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#ea0f32] font-bold mb-1">
-            <RedScribble />
-            <span>PERSONAL ARCHIVAL QUEUE // TELEMETRY</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white font-sans">
-            Want-To-Listen Watchlist
-          </h1>
-          <p className="text-xs uppercase text-[#888880] mt-1">
-            Saved master releases earmarked for deep listening sessions
-          </p>
+    <div className="bg-[#b3b2ae] min-h-screen px-4 sm:px-8 py-6">
+      <div className="max-w-[1600px] mx-auto">
+        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#121212] mb-2 font-bold">
+          <RedScribble className="w-2.5 h-2 text-[#ea0f32]" />
+          <span>Archival Personal Queue</span>
         </div>
 
-        {/* Stats Stamp */}
-        <div className="flex items-center gap-4 bg-[#121212] border border-[#262626] px-4 py-2 text-xs font-bold uppercase text-[#c1c1bd]">
-          <div>
-            <span className="text-[#ea0f32]">{watchlist.length}</span> ALBUMS
-          </div>
-          <span>//</span>
-          <div>
-            <span className="text-white">{totalTracks}</span> TRACKS
-          </div>
-        </div>
-      </div>
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-[-0.03em] text-[#121212] mb-8 font-sans">
+          WATCHLIST: WANT-TO-LISTEN ({watchlist.length})
+        </h1>
 
-      {watchlist.length === 0 ? (
-        <div className="text-center py-24 px-4 bg-[#101010] border border-[#222] max-w-xl mx-auto">
-          <div className="w-12 h-12 bg-[#1a1a1a] border border-[#333] flex items-center justify-center mx-auto mb-4 text-[#ea0f32]">
-            <Bookmark className="w-6 h-6" />
-          </div>
-          <h2 className="text-lg font-black uppercase text-white mb-2 font-sans">
-            [ ARCHIVAL QUEUE EMPTY ]
-          </h2>
-          <p className="text-xs text-[#888] uppercase mb-6 max-w-sm mx-auto">
-            Click the ribbon bookmark in the top corner of any album proof sheet to save it here.
-          </p>
-          <div className="flex justify-center gap-3">
+        {watchlist.length === 0 ? (
+          <div className="crops-f bg-[#b3b2ae] p-12 text-center max-w-lg mx-auto font-mono text-xs uppercase text-[#121212]">
+            <p className="mb-4">[ ARCHIVAL QUEUE EMPTY ]</p>
+            <p className="text-[#555] mb-6">
+              Browse the latest albums or Top 250 index to add releases.
+            </p>
             <Link
-              href="/top-albums"
-              className="bg-[#ea0f32] hover:bg-[#ff1a35] text-white font-black uppercase text-xs px-5 py-3 transition flex items-center gap-2"
+              href="/"
+              className="inline-block bg-[#121212] text-white px-5 py-2.5 hover:bg-[#ea0f32] transition font-bold"
             >
-              <span>Inspect Top 250 Index</span>
-              <BlimpArrow className="w-3.5 h-3.5 text-white" />
+              Browse Latest Albums
             </Link>
           </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5">
-          {watchlist.map((album) => (
-            <div key={album.id} className="relative group">
-              <AlbumCard album={album} />
-              <button
-                onClick={() => toggleWatchlist(album)}
-                className="absolute top-2 right-2 p-1.5 bg-[#ea0f32] hover:bg-black text-white transition text-xs opacity-0 group-hover:opacity-100 shadow-xl z-30"
-                title="Remove from queue"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Global Rating Modal */}
-      <RatingModal />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
+            {watchlist.map((album) => (
+              <div key={album.id} className="relative group">
+                <AlbumCard album={album} />
+                <button
+                  onClick={() => toggleWatchlist(album)}
+                  className="absolute top-2 right-2 p-1.5 bg-[#ea0f32] text-white transition text-xs opacity-0 group-hover:opacity-100 z-30"
+                  title="Remove from queue"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

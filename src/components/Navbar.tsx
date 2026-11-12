@@ -2,19 +2,10 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useMusic } from "@/context/MusicContext";
-import { RedScribble, BlimpArrow } from "@/components/BlimpDecorations";
-import {
-  Search,
-  Bookmark,
-  X,
-  Star,
-  Disc,
-  Terminal,
-  Activity,
-  Menu,
-} from "lucide-react";
+import { RedScribble } from "@/components/BlimpDecorations";
+import { Search } from "lucide-react";
 import { Album } from "@/types/music";
 
 export default function Navbar() {
@@ -26,11 +17,8 @@ export default function Navbar() {
   const [searchResults, setSearchResults] = useState<Album[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Debounced instant search
   useEffect(() => {
     if (!query.trim()) {
       setSearchResults([]);
@@ -48,16 +36,15 @@ export default function Navbar() {
           setShowDropdown(true);
         }
       } catch (err) {
-        console.error("Instant search failed:", err);
+        console.error("Instant search error:", err);
       } finally {
         setIsSearching(false);
       }
-    }, 280);
+    }, 250);
 
     return () => clearTimeout(timer);
   }, [query]);
 
-  // Click outside to close dropdown
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -79,240 +66,177 @@ export default function Navbar() {
     }
   };
 
+  const isHome = pathname === "/";
+  const isArchive = pathname === "/top-albums";
+  const isGenres = pathname.startsWith("/search?q=") || pathname === "/genres";
+  const isWatchlist = pathname === "/watchlist";
+
   return (
-    <header className="sticky top-0 z-50 bg-[#0d0d0d] border-b border-[#242424] text-[#e5e5e0] select-none font-mono">
-      {/* 1. Top Industrial Running Tape / Marquee (blimp.gr signature) */}
-      <div className="bg-[#141414] border-b border-[#202020] overflow-hidden py-1 text-[11px] uppercase tracking-wider text-[#999994] flex items-center">
-        <div className="animate-marquee flex items-center gap-6 flex-shrink-0 font-bold">
-          <span className="flex items-center gap-1.5 text-[#ea0f32]">
-            <Activity className="w-3 h-3 animate-pulse" /> NON-RIGID TRANSMISSIONS
-          </span>
-          <span>•</span>
-          <span>NO INTERNAL STRUCTURAL FRAMEWORKS</span>
-          <span>•</span>
-          <span className="text-[#f5c518]">RUNS ON HELIUM & HIGH-FIDELITY VINYL</span>
-          <span>•</span>
-          <span>AMDb x THE BLIMP ARCHIVE</span>
-          <span>•</span>
-          <span>SOON OVER BABALUMA</span>
-          <span>•</span>
-          <span className="text-[#c1c1bd]">FULL FREQUENCY STEREO SPECIFICATION</span>
-          <span>•</span>
-          <span className="text-[#ea0f32]">PROOF SHEET EDITION 2026</span>
-          <span>•</span>
+    <header className="bg-[#121212] text-white select-none border-b border-[#222]">
+      {/* 1. Giant Brand Row (Exact copy of blimp.gr Image 1 & 2) */}
+      <div className="px-4 sm:px-8 pt-4 pb-2">
+        <div className="flex items-baseline justify-between leading-none">
+          {/* Left: THE + Tagline */}
+          <div className="flex items-baseline gap-4 sm:gap-6">
+            <Link
+              href="/"
+              className="text-[clamp(44px,14vw,140px)] font-black uppercase tracking-[-0.04em] text-white hover:text-white transition-none"
+            >
+              THE
+            </Link>
+
+            <span className="hidden sm:inline-block crops-h text-[11px] font-mono uppercase tracking-[0.25em] text-[#c1c1bd] mb-3">
+              s oo n o ver ba balu ma _
+            </span>
+          </div>
+
+          {/* Right: BLIMP (or AMDb) */}
+          <div className="flex items-baseline gap-2">
+            <Link
+              href="/"
+              className="text-[clamp(44px,14vw,140px)] font-black uppercase tracking-[-0.04em] text-white hover:text-white transition-none"
+            >
+              BLIMP
+            </Link>
+          </div>
         </div>
-        <div className="animate-marquee flex items-center gap-6 flex-shrink-0 font-bold" aria-hidden="true">
-          <span className="flex items-center gap-1.5 text-[#ea0f32]">
-            <Activity className="w-3 h-3 animate-pulse" /> NON-RIGID TRANSMISSIONS
+
+        {/* Mobile Tagline */}
+        <div className="sm:hidden text-center pb-2">
+          <span className="crops-h text-[9px] font-mono uppercase tracking-widest text-[#a0a09c]">
+            s oo n o ver ba balu ma _
           </span>
-          <span>•</span>
-          <span>NO INTERNAL STRUCTURAL FRAMEWORKS</span>
-          <span>•</span>
-          <span className="text-[#f5c518]">RUNS ON HELIUM & HIGH-FIDELITY VINYL</span>
-          <span>•</span>
-          <span>AMDb x THE BLIMP ARCHIVE</span>
-          <span>•</span>
-          <span>SOON OVER BABALUMA</span>
-          <span>•</span>
-          <span className="text-[#c1c1bd]">FULL FREQUENCY STEREO SPECIFICATION</span>
-          <span>•</span>
-          <span className="text-[#ea0f32]">PROOF SHEET EDITION 2026</span>
-          <span>•</span>
         </div>
       </div>
 
-      {/* 2. Main Navigation Bar */}
-      <div className="max-w-[1400px] mx-auto px-4 py-3 flex items-center justify-between gap-4">
-        {/* Left: Brutalist Logo */}
-        <div className="flex items-center gap-3">
+      {/* 2. Sub-Navigation Bar (Exact copy of blimp.gr Image 1 & 2) */}
+      <div className="px-4 sm:px-8 py-2.5 border-t border-[#1e1e1e] flex flex-col md:flex-row md:items-center justify-between gap-3 text-[11px] font-mono uppercase tracking-wider">
+        {/* Nav Links */}
+        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link
             href="/"
-            className="flex items-baseline gap-2 group focus:outline-none"
-          >
-            <span className="text-2xl sm:text-3xl font-black uppercase tracking-tighter text-white group-hover:text-[#ea0f32] transition">
-              The Blimp
-            </span>
-            <span className="bg-[#f5c518] text-black text-[10px] font-black tracking-widest px-1.5 py-0.5 rounded uppercase">
-              AMDb
-            </span>
-          </Link>
-          <span className="hidden xl:inline-block text-[11px] text-[#777770] uppercase">
-            // Music Proof Archive
-          </span>
-        </div>
-
-        {/* Center: Monospaced Nav Links with Blimp Red Scribble Bullet */}
-        <nav className="hidden lg:flex items-center gap-6 text-xs uppercase tracking-wider font-bold">
-          <Link
-            href="/"
-            className={`flex items-center hover:text-[#ea0f32] transition ${
-              pathname === "/" ? "text-white underline decoration-[#ea0f32] decoration-2 underline-offset-4" : "text-[#a0a09c]"
+            className={`flex items-center gap-1 hover:text-white transition ${
+              isHome ? "text-white font-bold" : "text-[#888884]"
             }`}
           >
-            <RedScribble />
-            <span>Latest Albums</span>
+            {isHome && <RedScribble className="w-2.5 h-2 text-[#ea0f32]" />}
+            <span>Home</span>
           </Link>
 
           <Link
             href="/top-albums"
-            className={`flex items-center hover:text-[#ea0f32] transition ${
-              pathname === "/top-albums" ? "text-white underline decoration-[#ea0f32] decoration-2 underline-offset-4" : "text-[#a0a09c]"
+            className={`flex items-center gap-1 hover:text-white transition ${
+              isArchive ? "text-white font-bold" : "text-[#888884]"
             }`}
           >
-            <RedScribble />
-            <span>Top 250 Index</span>
+            {isArchive && <RedScribble className="w-2.5 h-2 text-[#ea0f32]" />}
+            <span>Archive</span>
           </Link>
 
           <Link
-            href="/search?q=Rock"
-            className="flex items-center hover:text-[#ea0f32] transition text-[#a0a09c]"
+            href="/search?q=Ambient"
+            className={`flex items-center gap-1 hover:text-white transition ${
+              isGenres ? "text-white font-bold" : "text-[#888884]"
+            }`}
           >
-            <RedScribble />
             <span>Genres</span>
           </Link>
 
           <Link
+            href="/artist/860"
+            className="flex items-center gap-1 text-[#888884] hover:text-white transition"
+          >
+            <span>Artists</span>
+          </Link>
+
+          <Link
+            href="/top-albums"
+            className="flex items-center gap-1 text-[#888884] hover:text-white transition"
+          >
+            <span>Labels</span>
+          </Link>
+
+          <Link
+            href="/top-albums"
+            className="flex items-center gap-1 text-[#888884] hover:text-white transition"
+          >
+            <span>Years</span>
+          </Link>
+
+          <Link
             href="/watchlist"
-            className={`flex items-center hover:text-[#ea0f32] transition ${
-              pathname === "/watchlist" ? "text-white underline decoration-[#ea0f32] decoration-2 underline-offset-4" : "text-[#a0a09c]"
+            className={`flex items-center gap-1 hover:text-white transition ${
+              isWatchlist ? "text-white font-bold" : "text-[#888884]"
             }`}
           >
-            <RedScribble />
+            {isWatchlist && <RedScribble className="w-2.5 h-2 text-[#ea0f32]" />}
             <span>Watchlist</span>
             {watchlist.length > 0 && (
-              <span className="ml-1.5 bg-[#ea0f32] text-white text-[10px] font-mono px-1 rounded">
-                {watchlist.length}
-              </span>
+              <span className="text-[#ea0f32] font-bold">({watchlist.length})</span>
             )}
           </Link>
         </nav>
 
-        {/* Right: Terminal-Style Search Bar & Timestamp */}
-        <div className="flex items-center gap-3 flex-1 sm:flex-none justify-end">
-          <div
-            ref={searchContainerRef}
-            className="relative w-full max-w-xs"
-          >
-            <form
-              onSubmit={handleSearchSubmit}
-              className="relative flex items-center bg-[#171717] border border-[#333] hover:border-[#555] focus-within:border-[#ea0f32] rounded transition"
-            >
-              <span className="pl-2.5 text-[#ea0f32] text-xs font-bold font-mono">
-                &gt;
-              </span>
+        {/* Right Info: Last Updated & Search Bar */}
+        <div className="flex items-center gap-4 text-[#888884]">
+          <div className="hidden sm:block">
+            LAST UPDATED: <span className="text-white">19/07/2026</span> //{" "}
+            <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-white">
+              IG
+            </a>{" "}
+            <a href="https://mixcloud.com" target="_blank" rel="noreferrer" className="hover:text-white">
+              MX
+            </a>
+          </div>
+
+          {/* Quick Search */}
+          <div ref={searchContainerRef} className="relative">
+            <form onSubmit={handleSearchSubmit} className="flex items-center border border-[#333] px-2 py-0.5 bg-[#181818]">
               <input
                 type="text"
-                placeholder="search archive..."
+                placeholder="search..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => {
                   if (searchResults.length > 0) setShowDropdown(true);
                 }}
-                className="w-full bg-transparent text-white placeholder-[#666660] text-xs py-1.5 px-2 focus:outline-none font-mono"
+                className="bg-transparent text-white text-[11px] font-mono focus:outline-none w-24 sm:w-28 placeholder-[#555]"
               />
-              <button
-                type="submit"
-                className="px-2 text-[#888880] hover:text-[#ea0f32] transition"
-                aria-label="Submit search"
-              >
-                <Search className="w-3.5 h-3.5" />
+              <button type="submit" aria-label="Search">
+                <Search className="w-3 h-3 text-[#777] hover:text-white" />
               </button>
             </form>
 
-            {/* Instant search dropdown */}
+            {/* Dropdown */}
             {showDropdown && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-[#141414] border border-[#333] rounded shadow-2xl overflow-hidden z-50 font-mono">
+              <div className="absolute top-full right-0 mt-1 w-64 bg-[#141414] border border-[#333] z-50 shadow-2xl font-mono text-[10px]">
                 {isSearching ? (
-                  <div className="p-3 text-center text-xs text-[#888880]">
-                    [ QUERYING DEEZER DATABASE... ]
-                  </div>
+                  <div className="p-2 text-[#777]">Searching...</div>
                 ) : searchResults.length > 0 ? (
-                  <div className="max-h-80 overflow-y-auto divide-y divide-[#222]">
-                    {searchResults.map((album) => (
+                  <div className="max-h-60 overflow-y-auto divide-y divide-[#222]">
+                    {searchResults.map((a) => (
                       <Link
-                        key={album.id}
-                        href={`/album/${album.id}`}
+                        key={a.id}
+                        href={`/album/${a.id}`}
                         onClick={() => setShowDropdown(false)}
-                        className="flex items-center gap-3 p-2 hover:bg-[#1f1f1f] transition group"
+                        className="flex items-center gap-2 p-2 hover:bg-[#202020]"
                       >
-                        <img
-                          src={album.cover_small || album.cover}
-                          alt={album.title}
-                          className="w-8 h-8 object-cover flex-shrink-0 border border-[#333]"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-bold text-white uppercase group-hover:text-[#ea0f32] truncate">
-                            {album.title}
-                          </div>
-                          <div className="text-[10px] text-[#888880] truncate">
-                            {album.artist?.name} // {album.release_date?.slice(0, 4)}
-                          </div>
+                        <img src={a.cover_small || a.cover} alt={a.title} className="w-6 h-6 object-cover" />
+                        <div className="min-w-0 flex-1 truncate">
+                          <div className="text-white font-bold truncate">{a.title}</div>
+                          <div className="text-[#666] truncate">{a.artist?.name}</div>
                         </div>
-                        <span className="text-[10px] font-bold text-[#f5c518] pr-1">
-                          ★ {album.imdbRating || 8.5}
-                        </span>
                       </Link>
                     ))}
-                    <Link
-                      href={`/search?q=${encodeURIComponent(query)}`}
-                      onClick={() => setShowDropdown(false)}
-                      className="block text-center py-2 text-[11px] font-bold text-[#ea0f32] hover:bg-[#1c1c1c] uppercase"
-                    >
-                      [ SEE ALL RESULTS &rarr; ]
-                    </Link>
                   </div>
                 ) : (
-                  <div className="p-3 text-center text-xs text-[#888880]">
-                    [ NO MATCHES FOUND ]
-                  </div>
+                  <div className="p-2 text-[#777]">No entries</div>
                 )}
               </div>
             )}
           </div>
-
-          {/* Last updated timestamp (blimp.gr feature) */}
-          <div className="hidden md:flex flex-col text-right text-[10px] text-[#777770] font-mono leading-tight">
-            <span>UPDATED: <strong className="text-[#c1c1bd]">19/07/2026</strong></span>
-            <span className="text-[9px] text-[#555550]">LOCALE: ATHENS/GR</span>
-          </div>
-
-          {/* Mobile Menu Toggle */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-1.5 text-gray-300 hover:text-white"
-            aria-label="Open menu"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
         </div>
       </div>
-
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#141414] border-t border-[#252525] p-4 font-mono space-y-3 text-xs uppercase tracking-wider">
-          <Link
-            href="/"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-white hover:text-[#ea0f32]"
-          >
-            <RedScribble /> Latest Albums
-          </Link>
-          <Link
-            href="/top-albums"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-white hover:text-[#ea0f32]"
-          >
-            <RedScribble /> AMDb Top 250
-          </Link>
-          <Link
-            href="/watchlist"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-white hover:text-[#ea0f32]"
-          >
-            <RedScribble /> Watchlist ({watchlist.length})
-          </Link>
-        </div>
-      )}
     </header>
   );
 }

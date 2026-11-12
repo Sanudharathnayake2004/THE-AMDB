@@ -11,8 +11,6 @@ import {
   Star,
   Check,
   Plus,
-  Radio,
-  Disc3,
 } from "lucide-react";
 
 interface HeroCarouselProps {
@@ -49,29 +47,29 @@ export default function HeroCarousel({ albums }: HeroCarouselProps) {
   ];
 
   return (
-    <div className="relative w-full bg-[#101010] border border-[#242424] mb-12 shadow-2xl overflow-hidden">
-      {/* Top Spec Header Bar */}
-      <div className="bg-[#171717] px-4 py-2 border-b border-[#242424] flex items-center justify-between text-[11px] font-mono uppercase text-[#888880]">
+    <div className="relative w-full bg-[#141414] border border-[#262626] mb-14 shadow-2xl overflow-hidden rounded-[2px]">
+      {/* Top Telemetry Header */}
+      <div className="bg-[#181818] px-4 py-2 border-b border-[#242424] flex items-center justify-between text-[11px] font-mono uppercase text-[#7a7a74]">
         <div className="flex items-center gap-2">
           <RedScribble />
-          <span className="text-white font-bold">Featured Album Of The Week</span>
-          <span className="text-[#555]">//</span>
+          <span className="text-white font-bold">Spotlight Release Of The Week</span>
+          <span className="text-[#444]">//</span>
           <span className="text-[#ea0f32]">Proof Sheet Master</span>
         </div>
         <div className="hidden sm:flex items-center gap-3">
           <span>CATALOG REF: #{current.id}</span>
           <span>•</span>
-          <span>RPM: 33⅓ STEREO</span>
+          <span>FORMAT: 33⅓ RPM STEREO</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[460px]">
-        {/* Main Spotlight Showcase (Left 8 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[440px]">
+        {/* Left Column: Spotlight Master (8 cols) */}
         <div className="lg:col-span-8 p-6 sm:p-10 flex flex-col justify-between">
           <div>
-            {/* Meta tags */}
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase text-[#a0a09c] mb-3">
-              <span className="bg-[#ea0f32] text-white font-black px-2 py-0.5 text-[10px]">
+            {/* Meta Tags */}
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase text-[#9c9c96] mb-3">
+              <span className="bg-[#ea0f32] text-white font-black px-2 py-0.5 text-[10px] tracking-wider">
                 AMDb ARCHIVE
               </span>
               <span>YEAR: {current.release_date?.slice(0, 4)}</span>
@@ -79,29 +77,30 @@ export default function HeroCarousel({ albums }: HeroCarouselProps) {
               <span>{current.genres?.data?.[0]?.name || "Master Recording"}</span>
             </div>
 
-            {/* Massive Hero Title (blimp.gr style) */}
+            {/* Huge Headline Title */}
             <Link href={`/album/${current.id}`} className="group block mb-2">
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-white group-hover:text-[#ea0f32] transition leading-[0.95]">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white group-hover:text-[#ea0f32] transition-colors leading-[0.95]">
                 {current.title}
               </h1>
             </Link>
 
-            <p className="text-lg sm:text-xl font-mono text-[#c1c1bd] mb-6">
+            {/* Artist Line */}
+            <p className="text-base sm:text-lg font-mono text-[#b5b5af] mb-6">
               ARTIST:{" "}
               <Link
                 href={`/artist/${current.artist.id}`}
-                className="text-white underline decoration-[#ea0f32] hover:text-[#ea0f32] transition font-bold"
+                className="text-white underline decoration-[#ea0f32] decoration-2 underline-offset-4 hover:text-[#ea0f32] transition font-bold"
               >
                 {current.artist.name}
               </Link>
             </p>
           </div>
 
-          {/* Center Content: Poster + Technical Specs */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 my-4 items-center">
-            {/* Square Poster with Corner Crop Marks */}
+          {/* Center Details: Poster + Spec Sheet */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 my-2 items-center">
+            {/* Square Poster with Crop Marks */}
             <div className="sm:col-span-5 relative">
-              <div className="crops-f relative aspect-square w-full bg-[#0c0c0c] border border-[#333] shadow-xl">
+              <div className="crops-f relative aspect-square w-full bg-[#0a0a0a] border border-[#2a2a2a] shadow-xl overflow-hidden">
                 <img
                   src={current.cover_xl || current.cover_big || current.cover}
                   alt={current.title}
@@ -111,7 +110,7 @@ export default function HeroCarousel({ albums }: HeroCarouselProps) {
                 <button
                   onClick={() => toggleWatchlist(current)}
                   className={`watchlist-ribbon ${isBookmarked ? "active" : ""}`}
-                  title="Bookmark album"
+                  title="Bookmark release"
                 >
                   {isBookmarked ? (
                     <Check className="w-3.5 h-3.5 text-black stroke-[3]" />
@@ -123,45 +122,45 @@ export default function HeroCarousel({ albums }: HeroCarouselProps) {
             </div>
 
             {/* Technical Spec Box */}
-            <div className="sm:col-span-7 font-mono text-xs text-[#a0a09c] space-y-3">
-              <div className="border border-[#282828] bg-[#141414] p-3 space-y-1.5">
-                <div className="flex justify-between border-b border-[#222] pb-1">
-                  <span>AMDb USER RATING:</span>
+            <div className="sm:col-span-7 font-mono text-xs text-[#9c9c96] space-y-3">
+              <div className="border border-[#262626] bg-[#101010] p-3.5 space-y-2">
+                <div className="flex justify-between border-b border-[#1f1f1f] pb-1.5">
+                  <span className="text-[#777]">AMDb SCORE:</span>
                   <span className="text-[#f5c518] font-bold">
                     ★ {current.imdbRating || 9.8} / 10
                   </span>
                 </div>
-                <div className="flex justify-between border-b border-[#222] pb-1">
-                  <span>REGISTERED VOTES:</span>
-                  <span className="text-white">
+                <div className="flex justify-between border-b border-[#1f1f1f] pb-1.5">
+                  <span className="text-[#777]">TOTAL RATINGS:</span>
+                  <span className="text-white font-medium">
                     {(current.imdbVotes || 450000).toLocaleString()}
                   </span>
                 </div>
-                <div className="flex justify-between border-b border-[#222] pb-1">
-                  <span>RECORD LABEL:</span>
-                  <span className="text-white truncate max-w-[140px]">
+                <div className="flex justify-between border-b border-[#1f1f1f] pb-1.5">
+                  <span className="text-[#777]">PRESSING LABEL:</span>
+                  <span className="text-white truncate max-w-[150px]">
                     {current.label || "Independent"}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>DURATION:</span>
+                  <span className="text-[#777]">RUNNING TIME:</span>
                   <span className="text-white">
-                    {Math.floor((current.duration || 2500) / 60)} MINS
+                    {Math.floor((current.duration || 2500) / 60)} MINUTES
                   </span>
                 </div>
               </div>
 
-              <p className="text-xs text-[#888880] line-clamp-3 leading-relaxed">
+              <p className="text-xs text-[#80807a] line-clamp-2 leading-relaxed">
                 {current.synopsis}
               </p>
             </div>
           </div>
 
           {/* Action Row */}
-          <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#202020]">
+          <div className="flex flex-wrap items-center gap-3 pt-5 border-t border-[#222222]">
             <button
               onClick={handlePlayPreview}
-              className="bg-[#ea0f32] hover:bg-[#ff1a35] text-white font-mono font-black uppercase text-xs sm:text-sm px-6 py-3 rounded-none flex items-center gap-2 transition active:scale-95 shadow-lg"
+              className="bg-[#ea0f32] hover:bg-[#ff1a35] text-white font-mono font-black uppercase text-xs sm:text-sm px-6 py-3 transition flex items-center gap-2 active:scale-95 shadow-lg"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>Stream 30s Preview</span>
@@ -172,7 +171,7 @@ export default function HeroCarousel({ albums }: HeroCarouselProps) {
               className={`font-mono text-xs sm:text-sm uppercase font-bold px-5 py-3 border transition flex items-center gap-2 ${
                 isBookmarked
                   ? "bg-[#1c1c1c] border-[#f5c518] text-[#f5c518]"
-                  : "bg-[#161616] border-[#333] hover:border-[#666] text-white"
+                  : "bg-[#181818] border-[#333] hover:border-[#666] text-white"
               }`}
             >
               {isBookmarked ? (
@@ -190,23 +189,23 @@ export default function HeroCarousel({ albums }: HeroCarouselProps) {
 
             <Link
               href={`/album/${current.id}`}
-              className="font-mono text-xs text-[#a0a09c] hover:text-white uppercase ml-auto flex items-center gap-1"
+              className="font-mono text-xs text-[#9c9c96] hover:text-white uppercase ml-auto flex items-center gap-1.5 font-bold transition"
             >
-              <span>Full Cue Sheet & Details</span>
+              <span>Full Cue Sheet &amp; Trivia</span>
               <BlimpArrow className="w-4 h-4 text-[#ea0f32]" />
             </Link>
           </div>
         </div>
 
-        {/* Up Next Contact Prints Rail (Right 4 cols) */}
-        <div className="lg:col-span-4 bg-[#141414] border-t lg:border-t-0 lg:border-l border-[#242424] p-5 flex flex-col justify-between font-mono">
+        {/* Right Column: Up Next Proofs (4 cols) */}
+        <div className="lg:col-span-4 bg-[#111111] border-t lg:border-t-0 lg:border-l border-[#242424] p-6 flex flex-col justify-between font-mono">
           <div>
             <div className="flex items-center justify-between text-xs uppercase tracking-wider text-[#ea0f32] font-black mb-4 pb-2 border-b border-[#222]">
               <span className="flex items-center gap-1.5">
                 <RedScribble /> Up Next Proofs
               </span>
-              <span className="text-[10px] text-[#777770]">
-                {activeIndex + 1}/{albums.length}
+              <span className="text-[10px] text-[#7a7a74]">
+                {activeIndex + 1} / {albums.length}
               </span>
             </div>
 
@@ -217,9 +216,9 @@ export default function HeroCarousel({ albums }: HeroCarouselProps) {
                   <button
                     key={item.id}
                     onClick={() => setActiveIndex(globalIndex)}
-                    className="w-full text-left p-2.5 bg-[#101010] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#444] transition flex items-center gap-3 group"
+                    className="w-full text-left p-2.5 bg-[#161616] hover:bg-[#1f1f1f] border border-[#222] hover:border-[#444] transition flex items-center gap-3.5 group rounded-[2px]"
                   >
-                    <div className="crops-f w-14 h-14 flex-shrink-0 relative bg-[#0c0c0c] border border-[#2a2a2a]">
+                    <div className="crops-f w-14 h-14 flex-shrink-0 relative bg-[#0a0a0a] border border-[#2a2a2a] overflow-hidden">
                       <img
                         src={item.cover_medium || item.cover}
                         alt={item.title}
@@ -234,7 +233,7 @@ export default function HeroCarousel({ albums }: HeroCarouselProps) {
                       <h4 className="text-xs font-black uppercase text-white group-hover:text-[#ea0f32] transition truncate">
                         {item.title}
                       </h4>
-                      <p className="text-[10px] text-[#888880] truncate">
+                      <p className="text-[10px] text-[#777] truncate">
                         {item.artist?.name} // {item.release_date?.slice(0, 4)}
                       </p>
                     </div>
@@ -244,13 +243,13 @@ export default function HeroCarousel({ albums }: HeroCarouselProps) {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#222] mt-4 flex items-center justify-between text-xs text-[#888880]">
-            <span>PRINT ARCHIVE</span>
+          <div className="pt-4 border-t border-[#202020] mt-4 flex items-center justify-between text-xs text-[#777]">
+            <span>TELEMETRY ARCHIVE</span>
             <Link
               href="/top-albums"
               className="text-[#ea0f32] hover:underline font-bold flex items-center gap-1"
             >
-              <span>TOP 250 INDEX</span>
+              <span>BROWSE TOP 250</span>
               <BlimpArrow className="w-3.5 h-3.5 text-[#ea0f32]" />
             </Link>
           </div>
