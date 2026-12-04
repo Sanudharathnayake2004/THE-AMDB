@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState, useCallback } from "react";
 import { useMusic } from "@/context/MusicContext";
 import Link from "next/link";
+import { X } from "lucide-react";
 
 export default function GlobalAudioPlayer() {
-  const { currentTrack, currentAlbum, isPlaying, togglePlay, pauseTrack } =
+  const { currentTrack, currentAlbum, isPlaying, togglePlay, closePlayer } =
     useMusic();
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -13,6 +14,17 @@ export default function GlobalAudioPlayer() {
   const [duration, setDuration] = useState(30);
   const [volume, setVolume] = useState(0.85);
   const [isMuted, setIsMuted] = useState(false);
+
+  const handleClose = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current.removeAttribute("src");
+      audioRef.current.load();
+    }
+    setCurrentTime(0);
+    closePlayer();
+  }, [closePlayer]);
 
   useEffect(() => {
     if (!audioRef.current) return;
@@ -28,7 +40,9 @@ export default function GlobalAudioPlayer() {
 
   useEffect(() => {
     if (audioRef.current && currentTrack?.preview) {
+      setCurrentTime(0);
       audioRef.current.src = currentTrack.preview;
+      audioRef.current.currentTime = 0;
       audioRef.current.volume = isMuted ? 0 : volume;
       audioRef.current.play().catch((err) => console.warn(err));
     }
@@ -36,9 +50,14 @@ export default function GlobalAudioPlayer() {
 
   const handleTimeUpdate = () => {
     if (audioRef.current) {
-      setCurrentTime(audioRef.current.currentTime);
+      const t = audioRef.current.currentTime;
+      if (t >= 30) {
+        handleClose();
+        return;
+      }
+      setCurrentTime(t);
       if (audioRef.current.duration) {
-        setDuration(audioRef.current.duration);
+        setDuration(Math.min(30, audioRef.current.duration));
       }
     }
   };
@@ -76,7 +95,7 @@ export default function GlobalAudioPlayer() {
       <audio
         ref={audioRef}
         onTimeUpdate={handleTimeUpdate}
-        onEnded={() => pauseTrack()}
+        onEnded={handleClose}
       />
 
       <div className="flex flex-col md:flex-row items-center justify-between gap-3">
@@ -127,8 +146,8 @@ export default function GlobalAudioPlayer() {
         </div>
 
         {/* Volume & Dismiss */}
-        <div className="hidden md:flex items-center justify-end gap-4 w-1/3">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-end gap-4 w-full md:w-1/3">
+          <div className="hidden md:flex items-center gap-2">
             <span className="text-[10px] text-[#777]">VOL</span>
             <input
               type="range"
@@ -142,10 +161,12 @@ export default function GlobalAudioPlayer() {
           </div>
           <button
             type="button"
-            onClick={() => pauseTrack()}
-            className="text-[10px] text-[#777] hover:text-[#e9e9e6] cursor-pointer"
+            onClick={handleClose}
+            aria-label="Close audio player"
+            title="Close"
+            className="p-1 text-[#888] hover:text-[#e9e9e6] transition-colors cursor-pointer"
           >
-            [ CLOSE ]
+            <X className="w-4 h-4" />
           </button>
         </div>
       </div>

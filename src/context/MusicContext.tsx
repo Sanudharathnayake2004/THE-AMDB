@@ -11,6 +11,7 @@ interface MusicContextType {
   pauseTrack: () => void;
   resumeTrack: () => void;
   togglePlay: () => void;
+  closePlayer: () => void;
 
   watchlist: Album[];
   toggleWatchlist: (album: Album) => void;
@@ -148,6 +149,12 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     setIsPlaying((prev) => !prev);
   };
 
+  const closePlayer = () => {
+    setIsPlaying(false);
+    setCurrentTrack(null);
+    setCurrentAlbum(null);
+  };
+
   const openRatingModal = (album: Album) => {
     setRatingTargetAlbum(album);
     setRatingModalOpen(true);
@@ -168,6 +175,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         pauseTrack,
         resumeTrack,
         togglePlay,
+        closePlayer,
         watchlist,
         toggleWatchlist,
         isInWatchlist,
