@@ -1,4 +1,4 @@
-import { Album, Review } from "@/types/music";
+import { Album, Artist, Review } from "@/types/music";
 import { CURATED_ALBUMS } from "./curatedAlbums";
 
 const DEEZER_BASE_URL = "https://api.deezer.com";
@@ -243,6 +243,64 @@ export async function getTopRatedAlbums(): Promise<Album[]> {
   }
 
   return CURATED_ALBUMS.sort((a, b) => (b.imdbRating || 0) - (a.imdbRating || 0));
+}
+
+export async function searchArtists(
+  query: string,
+  limit = 30
+): Promise<Artist[]> {
+  if (!query || query.trim() === "") return [];
+
+  try {
+    const res = await fetch(
+      `${DEEZER_BASE_URL}/search/artist?q=${encodeURIComponent(query)}&limit=${limit}`,
+      { cache: "no-store" }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.data) && data.data.length > 0) {
+        return data.data
+          .filter((item: any) => item && item.id && item.name)
+          .map((item: any): Artist => ({
+            id: item.id,
+            name: item.name,
+            picture: item.picture,
+            picture_small: item.picture_small,
+            picture_medium: item.picture_medium,
+            picture_big: item.picture_big,
+            picture_xl: item.picture_xl,
+            nb_album: item.nb_album,
+            nb_fan: item.nb_fan,
+            radio: item.radio,
+            tracklist: item.tracklist,
+          }));
+      }
+    }
+  } catch (err) {
+    console.error("Error searching artists:", err);
+  }
+
+  // Fallback to matching artists in curated albums
+  const q = query.toLowerCase();
+  const seen = new Set<string>();
+  const matches: Artist[] = [];
+  for (const alb of CURATED_ALBUMS) {
+    if (
+      alb.artist.name.toLowerCase().includes(q) &&
+      !seen.has(String(alb.artist.id))
+    ) {
+      seen.add(String(alb.artist.id));
+      matches.push({
+        id: alb.artist.id,
+        name: alb.artist.name,
+        picture: alb.artist.picture,
+        picture_medium: alb.artist.picture_medium,
+        picture_big: alb.artist.picture_big,
+        picture_xl: alb.artist.picture_xl,
+      });
+    }
+  }
+  return matches;
 }
 
 export async function searchAlbums(query: string): Promise<Album[]> {

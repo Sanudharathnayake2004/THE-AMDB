@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useMusic } from "@/context/MusicContext";
-import { Album } from "@/types/music";
+import { Album, Artist } from "@/types/music";
 import { Search, X } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -22,6 +22,7 @@ export default function Navbar() {
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [artistResults, setArtistResults] = useState<Artist[]>([]);
   const [searchResults, setSearchResults] = useState<Album[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
@@ -36,6 +37,7 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!query.trim()) {
+      setArtistResults([]);
       setSearchResults([]);
       return;
     }
@@ -46,6 +48,7 @@ export default function Navbar() {
         const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
         if (res.ok) {
           const data = await res.json();
+          setArtistResults(data.artists || []);
           setSearchResults(data.albums || []);
         }
       } catch (err) {
@@ -200,47 +203,106 @@ export default function Navbar() {
                 <div className="text-[11px] uppercase text-[#777] py-2">
                   QUERYING PUBLIC ARCHIVE...
                 </div>
-              ) : searchResults.length > 0 ? (
-                <div className="divide-y divide-[#222] border-t border-[#222] mt-2">
-                  {searchResults.slice(0, 6).map((album) => (
-                    <Link
-                      key={album.id}
-                      href={`/album/${album.id}`}
-                      onClick={() => setSearchOpen(false)}
-                      className="flex items-center justify-between gap-4 py-2 hover:bg-[#1a1a1a] px-2 transition-colors group"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <img
-                          src={album.cover_small || album.cover}
-                          alt={album.title}
-                          className="w-8 h-8 object-cover flex-shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold uppercase text-[#e9e9e6] group-hover:text-[#ea0f32] truncate">
-                            {album.artist.name} – {album.title}
-                          </div>
-                          <div className="text-[10px] text-[#7c7c76] uppercase">
-                            {album.release_date?.slice(0, 4) || "LP"} //{" "}
-                            {album.genres?.data?.[0]?.name || "MUSIC"}
-                          </div>
-                        </div>
+              ) : artistResults.length > 0 || searchResults.length > 0 ? (
+                <div className="border-t border-[#222] mt-2">
+                  {/* Matching Artist Profiles */}
+                  {artistResults.length > 0 && (
+                    <div className="py-2 border-b border-[#222]">
+                      <div className="text-[10px] text-[#7c7c76] uppercase tracking-[0.08em] px-2 pb-1">
+                        ARTISTS
                       </div>
-                      <span className="text-[11px] text-[#c1c1bd] flex-shrink-0">
-                        ★ {album.imdbRating || 8.5}
-                      </span>
-                    </Link>
-                  ))}
+                      <div className="divide-y divide-[#1d1d1b]">
+                        {artistResults.slice(0, 3).map((artist) => (
+                          <Link
+                            key={artist.id}
+                            href={`/artist/${artist.id}`}
+                            onClick={() => setSearchOpen(false)}
+                            className="flex items-center justify-between gap-4 py-2 hover:bg-[#1a1a1a] px-2 transition-colors group"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <img
+                                src={
+                                  artist.picture_small ||
+                                  artist.picture_medium ||
+                                  artist.picture ||
+                                  ""
+                                }
+                                alt={artist.name}
+                                className="w-8 h-8 object-cover flex-shrink-0 bg-[#222]"
+                              />
+                              <div className="min-w-0">
+                                <div className="text-xs font-bold uppercase text-[#e9e9e6] group-hover:text-[#ea0f32] truncate">
+                                  {artist.name}
+                                </div>
+                                <div className="text-[10px] text-[#7c7c76] uppercase">
+                                  ARTIST PROFILE
+                                  {typeof artist.nb_album === "number"
+                                    ? ` // ${artist.nb_album} RELEASES`
+                                    : ""}
+                                </div>
+                              </div>
+                            </div>
+                            <span className="text-[10px] text-[#888882] flex-shrink-0">
+                              PROFILE &rarr;
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Matching Albums */}
+                  {searchResults.length > 0 && (
+                    <div className="py-2">
+                      <div className="text-[10px] text-[#7c7c76] uppercase tracking-[0.08em] px-2 pb-1">
+                        ALBUMS
+                      </div>
+                      <div className="divide-y divide-[#1d1d1b]">
+                        {searchResults.slice(0, 5).map((album) => (
+                          <Link
+                            key={album.id}
+                            href={`/album/${album.id}`}
+                            onClick={() => setSearchOpen(false)}
+                            className="flex items-center justify-between gap-4 py-2 hover:bg-[#1a1a1a] px-2 transition-colors group"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <img
+                                src={album.cover_small || album.cover}
+                                alt={album.title}
+                                className="w-8 h-8 object-cover flex-shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <div className="text-xs font-bold uppercase text-[#e9e9e6] group-hover:text-[#ea0f32] truncate">
+                                  {album.artist.name} – {album.title}
+                                </div>
+                                <div className="text-[10px] text-[#7c7c76] uppercase">
+                                  {album.release_date
+                                    ? `${album.release_date.slice(0, 4)} // `
+                                    : ""}
+                                  {album.genres?.data?.[0]?.name || "ALBUM"}
+                                </div>
+                              </div>
+                            </div>
+                            <span className="text-[11px] text-[#c1c1bd] flex-shrink-0">
+                              ★ {album.imdbRating || 8.5}
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   <Link
                     href={`/search?q=${encodeURIComponent(query)}`}
                     onClick={() => setSearchOpen(false)}
-                    className="block py-2 px-2 text-[11px] uppercase text-[#ea0f32] hover:underline"
+                    className="block py-2 px-2 border-t border-[#222] text-[11px] uppercase text-[#ea0f32] hover:underline"
                   >
                     VIEW ALL RESULTS FOR &ldquo;{query}&rdquo; &rarr;
                   </Link>
                 </div>
               ) : (
                 <div className="text-[11px] uppercase text-[#777] py-2">
-                  NO MATCHING RELEASES FOUND.
+                  NO MATCHING ARTISTS OR RELEASES FOUND.
                 </div>
               )}
             </div>
