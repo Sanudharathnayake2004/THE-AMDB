@@ -12,7 +12,7 @@ const ARCHIVED_ARTISTS = [
     id: 860,
     name: "Pink Floyd",
     image:
-      "https://e-cdns-images.dzcdn.net/images/artist/99e5a87b5a593361dfce0320b33ec813/500x500-000000-80-0-0.jpg",
+      "https://cdn-images.dzcdn.net/images/artist/0aaad29662a33e33350f999d6b26e517/500x500-000000-80-0-0.jpg",
     genre: "PROGRESSIVE ROCK",
     bestAlbum: "THE DARK SIDE OF THE MOON",
     era: "1965–2014",
@@ -21,7 +21,7 @@ const ARCHIVED_ARTISTS = [
     id: 27,
     name: "Daft Punk",
     image:
-      "https://e-cdns-images.dzcdn.net/images/artist/9941a8779bead3116de0d12e698889aa/500x500-000000-80-0-0.jpg",
+      "https://cdn-images.dzcdn.net/images/artist/638e69b9caaf9f9f3f8826febea7b543/500x500-000000-80-0-0.jpg",
     genre: "ELECTRONIC / FRENCH TOUCH",
     bestAlbum: "DISCOVERY",
     era: "1993–2021",
@@ -30,7 +30,7 @@ const ARCHIVED_ARTISTS = [
     id: 259,
     name: "Michael Jackson",
     image:
-      "https://e-cdns-images.dzcdn.net/images/artist/b86d1fc5e592751f8931a78e7bb6c243/500x500-000000-80-0-0.jpg",
+      "https://cdn-images.dzcdn.net/images/artist/97fae13b2b30e4aec2e8c9e0c7839d92/500x500-000000-80-0-0.jpg",
     genre: "POP / R&B / FUNK",
     bestAlbum: "THRILLER",
     era: "1964–2009",
@@ -39,7 +39,7 @@ const ARCHIVED_ARTISTS = [
     id: 1,
     name: "The Beatles",
     image:
-      "https://e-cdns-images.dzcdn.net/images/artist/a2d98aa8a846b8563c7c2512a97cf542/500x500-000000-80-0-0.jpg",
+      "https://cdn-images.dzcdn.net/images/artist/16925ed8f96eb621ecd56c2c8ba3da6e/500x500-000000-80-0-0.jpg",
     genre: "CLASSIC ROCK / PSYCH",
     bestAlbum: "ABBEY ROAD",
     era: "1960–1970",
@@ -48,34 +48,34 @@ const ARCHIVED_ARTISTS = [
     id: 399,
     name: "Radiohead",
     image:
-      "https://e-cdns-images.dzcdn.net/images/artist/9c1eb485f81ae5e69e0004ffb6ae39fc/500x500-000000-80-0-0.jpg",
+      "https://cdn-images.dzcdn.net/images/artist/0d58cfbc90f2e776608bcdc0c45a4711/500x500-000000-80-0-0.jpg",
     genre: "ALTERNATIVE / ART ROCK",
     bestAlbum: "OK COMPUTER",
     era: "1985–PRESENT",
   },
   {
-    id: 1113,
+    id: 169,
     name: "Fleetwood Mac",
     image:
-      "https://e-cdns-images.dzcdn.net/images/artist/b17da20456c60feae2a991444158913b/500x500-000000-80-0-0.jpg",
+      "https://cdn-images.dzcdn.net/images/artist/ef23278cf3a67a3ca8404ddaa38699d4/500x500-000000-80-0-0.jpg",
     genre: "SOFT ROCK / POP ROCK",
     bestAlbum: "RUMOURS",
     era: "1967–PRESENT",
   },
   {
-    id: 3349,
+    id: 525046,
     name: "Kendrick Lamar",
     image:
-      "https://e-cdns-images.dzcdn.net/images/artist/b8e0e7a1ad14b8a4f6cfda608c0ef0be/500x500-000000-80-0-0.jpg",
+      "https://cdn-images.dzcdn.net/images/artist/be0a7c550567f4af0ed202d7235b74d6/500x500-000000-80-0-0.jpg",
     genre: "HIP-HOP / JAZZ RAP",
     bestAlbum: "TO PIMP A BUTTERFLY",
     era: "2003–PRESENT",
   },
   {
-    id: 414,
+    id: 415,
     name: "Nirvana",
     image:
-      "https://e-cdns-images.dzcdn.net/images/artist/e94d8cb9a7fb3c9ba86f3b0c36dfc172/500x500-000000-80-0-0.jpg",
+      "https://cdn-images.dzcdn.net/images/artist/3ec5542ff520ee74e2befdaba32ef2ef/500x500-000000-80-0-0.jpg",
     genre: "GRUNGE / ALTERNATIVE",
     bestAlbum: "NEVERMIND",
     era: "1987–1994",

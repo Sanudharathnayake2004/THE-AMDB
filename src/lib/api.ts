@@ -154,13 +154,30 @@ export async function getTopRatedAlbums(): Promise<Album[]> {
         formatDeezerAlbum(item, idx + 1)
       );
 
-      const combined = [...CURATED_ALBUMS];
+      const byId = new Map<string, Album>();
+      for (const c of CURATED_ALBUMS) {
+        byId.set(String(c.id), c);
+      }
       for (const alb of mapped) {
-        if (!combined.some((c) => String(c.id) === String(alb.id))) {
-          combined.push(alb);
+        const key = String(alb.id);
+        const existing = byId.get(key);
+        if (existing) {
+          // Prefer live Deezer cover art while preserving curated editorial metadata
+          byId.set(key, {
+            ...existing,
+            cover: alb.cover || existing.cover,
+            cover_small: alb.cover_small || existing.cover_small,
+            cover_medium: alb.cover_medium || existing.cover_medium,
+            cover_big: alb.cover_big || existing.cover_big,
+            cover_xl: alb.cover_xl || existing.cover_xl,
+          });
+        } else {
+          byId.set(key, alb);
         }
       }
-      return combined.sort((a, b) => (b.imdbRating || 0) - (a.imdbRating || 0));
+      return Array.from(byId.values()).sort(
+        (a, b) => (b.imdbRating || 0) - (a.imdbRating || 0)
+      );
     }
   } catch (err) {
     console.error("Error fetching top rated albums:", err);

@@ -17,7 +17,7 @@ export default async function HomePage() {
   const seen = new Set<string>();
   const feed: Album[] = [];
 
-  for (const list of [CURATED_ALBUMS, topRated, trending]) {
+  for (const list of [topRated, trending, CURATED_ALBUMS]) {
     for (const alb of list) {
       const key = String(alb.id);
       if (!seen.has(key)) {

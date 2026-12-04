@@ -5,11 +5,12 @@ export const CURATED_ALBUMS: Album[] = [
     id: 12114240,
     title: "The Dark Side of the Moon",
     release_date: "1973-03-01",
-    cover: "https://e-cdns-images.dzcdn.net/images/cover/b272f32f05a968a35eeae379f8364db2/1000x1000-000000-80-0-0.jpg",
-    cover_big: "https://e-cdns-images.dzcdn.net/images/cover/b272f32f05a968a35eeae379f8364db2/500x500-000000-80-0-0.jpg",
-    cover_xl: "https://e-cdns-images.dzcdn.net/images/cover/b272f32f05a968a35eeae379f8364db2/1000x1000-000000-80-0-0.jpg",
-    cover_medium: "https://e-cdns-images.dzcdn.net/images/cover/b272f32f05a968a35eeae379f8364db2/250x250-000000-80-0-0.jpg",
-    label: "Pink Floyd Records / Harvest",
+    cover: "https://cdn-images.dzcdn.net/images/cover/e635a8510c1a74bc089b3566ebbb9cb8/1000x1000-000000-80-0-0.jpg",
+    cover_big: "https://cdn-images.dzcdn.net/images/cover/e635a8510c1a74bc089b3566ebbb9cb8/500x500-000000-80-0-0.jpg",
+    cover_xl: "https://cdn-images.dzcdn.net/images/cover/e635a8510c1a74bc089b3566ebbb9cb8/1000x1000-000000-80-0-0.jpg",
+    cover_medium: "https://cdn-images.dzcdn.net/images/cover/e635a8510c1a74bc089b3566ebbb9cb8/250x250-000000-80-0-0.jpg",
+    cover_small: "https://cdn-images.dzcdn.net/images/cover/e635a8510c1a74bc089b3566ebbb9cb8/56x56-000000-80-0-0.jpg",
+    label: "Pink Floyd Records",
     nb_tracks: 10,
     duration: 2574,
     fans: 231500,
@@ -17,8 +18,8 @@ export const CURATED_ALBUMS: Album[] = [
     artist: {
       id: 860,
       name: "Pink Floyd",
-      picture_big: "https://e-cdns-images.dzcdn.net/images/artist/99e5a87b5a593361dfce0320b33ec813/500x500-000000-80-0-0.jpg",
-      picture_xl: "https://e-cdns-images.dzcdn.net/images/artist/99e5a87b5a593361dfce0320b33ec813/1000x1000-000000-80-0-0.jpg",
+      picture_big: "https://cdn-images.dzcdn.net/images/artist/0aaad29662a33e33350f999d6b26e517/500x500-000000-80-0-0.jpg",
+      picture_xl: "https://cdn-images.dzcdn.net/images/artist/0aaad29662a33e33350f999d6b26e517/1000x1000-000000-80-0-0.jpg",
     },
     imdbRating: 9.8,
     imdbVotes: 489200,
@@ -40,29 +41,16 @@ export const CURATED_ALBUMS: Album[] = [
         helpfulCount: 1420
       }
     ],
-    tracks: {
-      data: [
-        { id: 1, title: "Speak to Me", duration: 65, track_position: 1, preview: "https://cdnt-preview.dzcdn.net/api/1/1/0/7/5/0/07518f22d42381002ef9cae12a75eb0b.mp3" },
-        { id: 2, title: "Breathe (In the Air)", duration: 169, track_position: 2, preview: "https://cdnt-preview.dzcdn.net/api/1/1/a/7/f/0/a7f1c3891e5f292e8a4a0f2915fd558f.mp3" },
-        { id: 3, title: "On the Run", duration: 216, track_position: 3, preview: "https://cdnt-preview.dzcdn.net/api/1/1/1/d/e/0/1dedc7281c37966e5b81925013b76c00.mp3" },
-        { id: 4, title: "Time", duration: 421, track_position: 4 },
-        { id: 5, title: "The Great Gig in the Sky", duration: 279, track_position: 5 },
-        { id: 6, title: "Money", duration: 382, track_position: 6 },
-        { id: 7, title: "Us and Them", duration: 462, track_position: 7 },
-        { id: 8, title: "Any Colour You Like", duration: 205, track_position: 8 },
-        { id: 9, title: "Brain Damage", duration: 228, track_position: 9 },
-        { id: 10, title: "Eclipse", duration: 123, track_position: 10 }
-      ]
-    }
   },
   {
     id: 302127,
     title: "Discovery",
     release_date: "2001-03-12",
-    cover: "https://e-cdns-images.dzcdn.net/images/cover/5718f7c81c27e0b2417e2a4c45224f8a/1000x1000-000000-80-0-0.jpg",
-    cover_big: "https://e-cdns-images.dzcdn.net/images/cover/5718f7c81c27e0b2417e2a4c45224f8a/500x500-000000-80-0-0.jpg",
-    cover_xl: "https://e-cdns-images.dzcdn.net/images/cover/5718f7c81c27e0b2417e2a4c45224f8a/1000x1000-000000-80-0-0.jpg",
-    cover_medium: "https://e-cdns-images.dzcdn.net/images/cover/5718f7c81c27e0b2417e2a4c45224f8a/250x250-000000-80-0-0.jpg",
+    cover: "https://cdn-images.dzcdn.net/images/cover/5718f7c81c27e0b2417e2a4c45224f8a/1000x1000-000000-80-0-0.jpg",
+    cover_big: "https://cdn-images.dzcdn.net/images/cover/5718f7c81c27e0b2417e2a4c45224f8a/500x500-000000-80-0-0.jpg",
+    cover_xl: "https://cdn-images.dzcdn.net/images/cover/5718f7c81c27e0b2417e2a4c45224f8a/1000x1000-000000-80-0-0.jpg",
+    cover_medium: "https://cdn-images.dzcdn.net/images/cover/5718f7c81c27e0b2417e2a4c45224f8a/250x250-000000-80-0-0.jpg",
+    cover_small: "https://cdn-images.dzcdn.net/images/cover/5718f7c81c27e0b2417e2a4c45224f8a/56x56-000000-80-0-0.jpg",
     label: "Daft Life / Virgin",
     nb_tracks: 14,
     duration: 3660,
@@ -71,8 +59,8 @@ export const CURATED_ALBUMS: Album[] = [
     artist: {
       id: 27,
       name: "Daft Punk",
-      picture_big: "https://e-cdns-images.dzcdn.net/images/artist/9941a8779bead3116de0d12e698889aa/500x500-000000-80-0-0.jpg",
-      picture_xl: "https://e-cdns-images.dzcdn.net/images/artist/9941a8779bead3116de0d12e698889aa/1000x1000-000000-80-0-0.jpg",
+      picture_big: "https://cdn-images.dzcdn.net/images/artist/638e69b9caaf9f9f3f8826febea7b543/500x500-000000-80-0-0.jpg",
+      picture_xl: "https://cdn-images.dzcdn.net/images/artist/638e69b9caaf9f9f3f8826febea7b543/1000x1000-000000-80-0-0.jpg",
     },
     imdbRating: 9.6,
     imdbVotes: 354000,
@@ -93,33 +81,16 @@ export const CURATED_ALBUMS: Album[] = [
         helpfulCount: 650
       }
     ],
-    tracks: {
-      data: [
-        { id: 101, title: "One More Time", duration: 320, track_position: 1 },
-        { id: 102, title: "Aerodynamic", duration: 212, track_position: 2 },
-        { id: 103, title: "Digital Love", duration: 301, track_position: 3 },
-        { id: 104, title: "Harder, Better, Faster, Stronger", duration: 224, track_position: 4 },
-        { id: 105, title: "Crescendolls", duration: 211, track_position: 5 },
-        { id: 106, title: "Nightvision", duration: 104, track_position: 6 },
-        { id: 107, title: "Superheroes", duration: 237, track_position: 7 },
-        { id: 108, title: "High Life", duration: 201, track_position: 8 },
-        { id: 109, title: "Something About Us", duration: 231, track_position: 9 },
-        { id: 110, title: "Voyager", duration: 227, track_position: 10 },
-        { id: 111, title: "Veridis Quo", duration: 345, track_position: 11 },
-        { id: 112, title: "Short Circuit", duration: 206, track_position: 12 },
-        { id: 113, title: "Face to Face", duration: 240, track_position: 13 },
-        { id: 114, title: "Too Long", duration: 600, track_position: 14 }
-      ]
-    }
   },
   {
-    id: 103248,
+    id: 96126,
     title: "Thriller",
     release_date: "1982-11-30",
-    cover: "https://e-cdns-images.dzcdn.net/images/cover/907fe23fce224a180327f12e84c98ad6/1000x1000-000000-80-0-0.jpg",
-    cover_big: "https://e-cdns-images.dzcdn.net/images/cover/907fe23fce224a180327f12e84c98ad6/500x500-000000-80-0-0.jpg",
-    cover_xl: "https://e-cdns-images.dzcdn.net/images/cover/907fe23fce224a180327f12e84c98ad6/1000x1000-000000-80-0-0.jpg",
-    cover_medium: "https://e-cdns-images.dzcdn.net/images/cover/907fe23fce224a180327f12e84c98ad6/250x250-000000-80-0-0.jpg",
+    cover: "https://cdn-images.dzcdn.net/images/cover/f01e09ceb8ad1e96707c1b4aadb5911b/1000x1000-000000-80-0-0.jpg",
+    cover_big: "https://cdn-images.dzcdn.net/images/cover/f01e09ceb8ad1e96707c1b4aadb5911b/500x500-000000-80-0-0.jpg",
+    cover_xl: "https://cdn-images.dzcdn.net/images/cover/f01e09ceb8ad1e96707c1b4aadb5911b/1000x1000-000000-80-0-0.jpg",
+    cover_medium: "https://cdn-images.dzcdn.net/images/cover/f01e09ceb8ad1e96707c1b4aadb5911b/250x250-000000-80-0-0.jpg",
+    cover_small: "https://cdn-images.dzcdn.net/images/cover/f01e09ceb8ad1e96707c1b4aadb5911b/56x56-000000-80-0-0.jpg",
     label: "Epic Records",
     nb_tracks: 9,
     duration: 2539,
@@ -128,8 +99,8 @@ export const CURATED_ALBUMS: Album[] = [
     artist: {
       id: 259,
       name: "Michael Jackson",
-      picture_big: "https://e-cdns-images.dzcdn.net/images/artist/b86d1fc5e592751f8931a78e7bb6c243/500x500-000000-80-0-0.jpg",
-      picture_xl: "https://e-cdns-images.dzcdn.net/images/artist/b86d1fc5e592751f8931a78e7bb6c243/1000x1000-000000-80-0-0.jpg",
+      picture_big: "https://cdn-images.dzcdn.net/images/artist/97fae13b2b30e4aec2e8c9e0c7839d92/500x500-000000-80-0-0.jpg",
+      picture_xl: "https://cdn-images.dzcdn.net/images/artist/97fae13b2b30e4aec2e8c9e0c7839d92/1000x1000-000000-80-0-0.jpg",
     },
     imdbRating: 9.7,
     imdbVotes: 512000,
@@ -150,28 +121,16 @@ export const CURATED_ALBUMS: Album[] = [
         helpfulCount: 1102
       }
     ],
-    tracks: {
-      data: [
-        { id: 201, title: "Wanna Be Startin' Somethin'", duration: 363, track_position: 1 },
-        { id: 202, title: "Baby Be Mine", duration: 260, track_position: 2 },
-        { id: 203, title: "The Girl Is Mine", duration: 222, track_position: 3 },
-        { id: 204, title: "Thriller", duration: 357, track_position: 4 },
-        { id: 205, title: "Beat It", duration: 258, track_position: 5 },
-        { id: 206, title: "Billie Jean", duration: 294, track_position: 6 },
-        { id: 207, title: "Human Nature", duration: 246, track_position: 7 },
-        { id: 208, title: "P.Y.T. (Pretty Young Thing)", duration: 239, track_position: 8 },
-        { id: 209, title: "The Lady in My Life", duration: 300, track_position: 9 }
-      ]
-    }
   },
   {
-    id: 120525,
+    id: 112126942,
     title: "Abbey Road",
     release_date: "1969-09-26",
-    cover: "https://e-cdns-images.dzcdn.net/images/cover/5f58c7e9ceb2fa9f7405aa4817a52528/1000x1000-000000-80-0-0.jpg",
-    cover_big: "https://e-cdns-images.dzcdn.net/images/cover/5f58c7e9ceb2fa9f7405aa4817a52528/500x500-000000-80-0-0.jpg",
-    cover_xl: "https://e-cdns-images.dzcdn.net/images/cover/5f58c7e9ceb2fa9f7405aa4817a52528/1000x1000-000000-80-0-0.jpg",
-    cover_medium: "https://e-cdns-images.dzcdn.net/images/cover/5f58c7e9ceb2fa9f7405aa4817a52528/250x250-000000-80-0-0.jpg",
+    cover: "https://cdn-images.dzcdn.net/images/cover/cb1291c76d83e54e03ea17e53df99cf2/1000x1000-000000-80-0-0.jpg",
+    cover_big: "https://cdn-images.dzcdn.net/images/cover/cb1291c76d83e54e03ea17e53df99cf2/500x500-000000-80-0-0.jpg",
+    cover_xl: "https://cdn-images.dzcdn.net/images/cover/cb1291c76d83e54e03ea17e53df99cf2/1000x1000-000000-80-0-0.jpg",
+    cover_medium: "https://cdn-images.dzcdn.net/images/cover/cb1291c76d83e54e03ea17e53df99cf2/250x250-000000-80-0-0.jpg",
+    cover_small: "https://cdn-images.dzcdn.net/images/cover/cb1291c76d83e54e03ea17e53df99cf2/56x56-000000-80-0-0.jpg",
     label: "Apple Records",
     nb_tracks: 17,
     duration: 2840,
@@ -180,8 +139,8 @@ export const CURATED_ALBUMS: Album[] = [
     artist: {
       id: 1,
       name: "The Beatles",
-      picture_big: "https://e-cdns-images.dzcdn.net/images/artist/a2d98aa8a846b8563c7c2512a97cf542/500x500-000000-80-0-0.jpg",
-      picture_xl: "https://e-cdns-images.dzcdn.net/images/artist/a2d98aa8a846b8563c7c2512a97cf542/1000x1000-000000-80-0-0.jpg",
+      picture_big: "https://cdn-images.dzcdn.net/images/artist/16925ed8f96eb621ecd56c2c8ba3da6e/500x500-000000-80-0-0.jpg",
+      picture_xl: "https://cdn-images.dzcdn.net/images/artist/16925ed8f96eb621ecd56c2c8ba3da6e/1000x1000-000000-80-0-0.jpg",
     },
     imdbRating: 9.7,
     imdbVotes: 440000,
@@ -202,46 +161,26 @@ export const CURATED_ALBUMS: Album[] = [
         helpfulCount: 780
       }
     ],
-    tracks: {
-      data: [
-        { id: 301, title: "Come Together", duration: 259, track_position: 1 },
-        { id: 302, title: "Something", duration: 182, track_position: 2 },
-        { id: 303, title: "Maxwell's Silver Hammer", duration: 207, track_position: 3 },
-        { id: 304, title: "Oh! Darling", duration: 207, track_position: 4 },
-        { id: 305, title: "Octopus's Garden", duration: 170, track_position: 5 },
-        { id: 306, title: "I Want You (She's So Heavy)", duration: 467, track_position: 6 },
-        { id: 307, title: "Here Comes the Sun", duration: 185, track_position: 7 },
-        { id: 308, title: "Because", duration: 165, track_position: 8 },
-        { id: 309, title: "You Never Give Me Your Money", duration: 242, track_position: 9 },
-        { id: 310, title: "Sun King", duration: 146, track_position: 10 },
-        { id: 311, title: "Mean Mr. Mustard", duration: 66, track_position: 11 },
-        { id: 312, title: "Polythene Pam", duration: 72, track_position: 12 },
-        { id: 313, title: "She Came In Through the Bathroom Window", duration: 117, track_position: 13 },
-        { id: 314, title: "Golden Slumbers", duration: 91, track_position: 14 },
-        { id: 315, title: "Carry That Weight", duration: 96, track_position: 15 },
-        { id: 316, title: "The End", duration: 140, track_position: 16 },
-        { id: 317, title: "Her Majesty", duration: 23, track_position: 17 }
-      ]
-    }
   },
   {
-    id: 119606,
+    id: 6237061,
     title: "Rumours",
     release_date: "1977-02-04",
-    cover: "https://e-cdns-images.dzcdn.net/images/cover/ed1f26a1571f54bc49c3b8eb45d2f831/1000x1000-000000-80-0-0.jpg",
-    cover_big: "https://e-cdns-images.dzcdn.net/images/cover/ed1f26a1571f54bc49c3b8eb45d2f831/500x500-000000-80-0-0.jpg",
-    cover_xl: "https://e-cdns-images.dzcdn.net/images/cover/ed1f26a1571f54bc49c3b8eb45d2f831/1000x1000-000000-80-0-0.jpg",
-    cover_medium: "https://e-cdns-images.dzcdn.net/images/cover/ed1f26a1571f54bc49c3b8eb45d2f831/250x250-000000-80-0-0.jpg",
+    cover: "https://cdn-images.dzcdn.net/images/cover/9732751ce91d786dcf30069853697078/1000x1000-000000-80-0-0.jpg",
+    cover_big: "https://cdn-images.dzcdn.net/images/cover/9732751ce91d786dcf30069853697078/500x500-000000-80-0-0.jpg",
+    cover_xl: "https://cdn-images.dzcdn.net/images/cover/9732751ce91d786dcf30069853697078/1000x1000-000000-80-0-0.jpg",
+    cover_medium: "https://cdn-images.dzcdn.net/images/cover/9732751ce91d786dcf30069853697078/250x250-000000-80-0-0.jpg",
+    cover_small: "https://cdn-images.dzcdn.net/images/cover/9732751ce91d786dcf30069853697078/56x56-000000-80-0-0.jpg",
     label: "Warner Records",
     nb_tracks: 11,
     duration: 2380,
     fans: 210000,
     genres: { data: [{ id: 152, name: "Soft Rock / Pop Rock" }] },
     artist: {
-      id: 1113,
+      id: 169,
       name: "Fleetwood Mac",
-      picture_big: "https://e-cdns-images.dzcdn.net/images/artist/b17da20456c60feae2a991444158913b/500x500-000000-80-0-0.jpg",
-      picture_xl: "https://e-cdns-images.dzcdn.net/images/artist/b17da20456c60feae2a991444158913b/1000x1000-000000-80-0-0.jpg",
+      picture_big: "https://cdn-images.dzcdn.net/images/artist/ef23278cf3a67a3ca8404ddaa38699d4/500x500-000000-80-0-0.jpg",
+      picture_xl: "https://cdn-images.dzcdn.net/images/artist/ef23278cf3a67a3ca8404ddaa38699d4/1000x1000-000000-80-0-0.jpg",
     },
     imdbRating: 9.5,
     imdbVotes: 320000,
@@ -262,31 +201,17 @@ export const CURATED_ALBUMS: Album[] = [
         helpfulCount: 540
       }
     ],
-    tracks: {
-      data: [
-        { id: 401, title: "Second Hand News", duration: 163, track_position: 1 },
-        { id: 402, title: "Dreams", duration: 254, track_position: 2 },
-        { id: 403, title: "Never Going Back Again", duration: 134, track_position: 3 },
-        { id: 404, title: "Don't Stop", duration: 191, track_position: 4 },
-        { id: 405, title: "Go Your Own Way", duration: 218, track_position: 5 },
-        { id: 406, title: "Songbird", duration: 200, track_position: 6 },
-        { id: 407, title: "The Chain", duration: 268, track_position: 7 },
-        { id: 408, title: "You Make Loving Fun", duration: 211, track_position: 8 },
-        { id: 409, title: "I Don't Want to Know", duration: 191, track_position: 9 },
-        { id: 410, title: "Oh Daddy", duration: 234, track_position: 10 },
-        { id: 411, title: "Gold Dust Woman", duration: 295, track_position: 11 }
-      ]
-    }
   },
   {
-    id: 115792,
+    id: 14879699,
     title: "OK Computer",
     release_date: "1997-05-21",
-    cover: "https://e-cdns-images.dzcdn.net/images/cover/510da8719c2dc0aa9d3b624a9a01662d/1000x1000-000000-80-0-0.jpg",
-    cover_big: "https://e-cdns-images.dzcdn.net/images/cover/510da8719c2dc0aa9d3b624a9a01662d/500x500-000000-80-0-0.jpg",
-    cover_xl: "https://e-cdns-images.dzcdn.net/images/cover/510da8719c2dc0aa9d3b624a9a01662d/1000x1000-000000-80-0-0.jpg",
-    cover_medium: "https://e-cdns-images.dzcdn.net/images/cover/510da8719c2dc0aa9d3b624a9a01662d/250x250-000000-80-0-0.jpg",
-    label: "Parlophone / Capitol",
+    cover: "https://cdn-images.dzcdn.net/images/cover/05a186e0a859a36f9cd51cdae2158fe1/1000x1000-000000-80-0-0.jpg",
+    cover_big: "https://cdn-images.dzcdn.net/images/cover/05a186e0a859a36f9cd51cdae2158fe1/500x500-000000-80-0-0.jpg",
+    cover_xl: "https://cdn-images.dzcdn.net/images/cover/05a186e0a859a36f9cd51cdae2158fe1/1000x1000-000000-80-0-0.jpg",
+    cover_medium: "https://cdn-images.dzcdn.net/images/cover/05a186e0a859a36f9cd51cdae2158fe1/250x250-000000-80-0-0.jpg",
+    cover_small: "https://cdn-images.dzcdn.net/images/cover/05a186e0a859a36f9cd51cdae2158fe1/56x56-000000-80-0-0.jpg",
+    label: "Parlophone / XL",
     nb_tracks: 12,
     duration: 3192,
     fans: 198000,
@@ -294,8 +219,8 @@ export const CURATED_ALBUMS: Album[] = [
     artist: {
       id: 399,
       name: "Radiohead",
-      picture_big: "https://e-cdns-images.dzcdn.net/images/artist/9c1eb485f81ae5e69e0004ffb6ae39fc/500x500-000000-80-0-0.jpg",
-      picture_xl: "https://e-cdns-images.dzcdn.net/images/artist/9c1eb485f81ae5e69e0004ffb6ae39fc/1000x1000-000000-80-0-0.jpg",
+      picture_big: "https://cdn-images.dzcdn.net/images/artist/0d58cfbc90f2e776608bcdc0c45a4711/500x500-000000-80-0-0.jpg",
+      picture_xl: "https://cdn-images.dzcdn.net/images/artist/0d58cfbc90f2e776608bcdc0c45a4711/1000x1000-000000-80-0-0.jpg",
     },
     imdbRating: 9.6,
     imdbVotes: 388000,
@@ -316,21 +241,83 @@ export const CURATED_ALBUMS: Album[] = [
         helpfulCount: 920
       }
     ],
-    tracks: {
-      data: [
-        { id: 501, title: "Airbag", duration: 284, track_position: 1 },
-        { id: 502, title: "Paranoid Android", duration: 383, track_position: 2 },
-        { id: 503, title: "Subterranean Homesick Alien", duration: 267, track_position: 3 },
-        { id: 504, title: "Exit Music (For a Film)", duration: 265, track_position: 4 },
-        { id: 505, title: "Let Down", duration: 299, track_position: 5 },
-        { id: 506, title: "Karma Police", duration: 261, track_position: 6 },
-        { id: 507, title: "Fitter Happier", duration: 117, track_position: 7 },
-        { id: 508, title: "Electioneering", duration: 230, track_position: 8 },
-        { id: 509, title: "Climbing Up the Walls", duration: 285, track_position: 9 },
-        { id: 510, title: "No Surprises", duration: 228, track_position: 10 },
-        { id: 511, title: "Lucky", duration: 259, track_position: 11 },
-        { id: 512, title: "The Tourist", duration: 324, track_position: 12 }
-      ]
-    }
-  }
+  },
+  {
+    id: 9896728,
+    title: "To Pimp A Butterfly",
+    release_date: "2015-03-15",
+    cover: "https://cdn-images.dzcdn.net/images/cover/00dd0da365a94b1829302d6b7fec70e6/1000x1000-000000-80-0-0.jpg",
+    cover_big: "https://cdn-images.dzcdn.net/images/cover/00dd0da365a94b1829302d6b7fec70e6/500x500-000000-80-0-0.jpg",
+    cover_xl: "https://cdn-images.dzcdn.net/images/cover/00dd0da365a94b1829302d6b7fec70e6/1000x1000-000000-80-0-0.jpg",
+    cover_medium: "https://cdn-images.dzcdn.net/images/cover/00dd0da365a94b1829302d6b7fec70e6/250x250-000000-80-0-0.jpg",
+    cover_small: "https://cdn-images.dzcdn.net/images/cover/00dd0da365a94b1829302d6b7fec70e6/56x56-000000-80-0-0.jpg",
+    label: "Top Dawg / Interscope",
+    nb_tracks: 16,
+    duration: 4731,
+    fans: 310000,
+    genres: { data: [{ id: 116, name: "Hip-Hop / Jazz Rap" }] },
+    artist: {
+      id: 525046,
+      name: "Kendrick Lamar",
+      picture_big: "https://cdn-images.dzcdn.net/images/artist/be0a7c550567f4af0ed202d7235b74d6/500x500-000000-80-0-0.jpg",
+      picture_xl: "https://cdn-images.dzcdn.net/images/artist/be0a7c550567f4af0ed202d7235b74d6/1000x1000-000000-80-0-0.jpg",
+    },
+    imdbRating: 9.7,
+    imdbVotes: 410000,
+    popularityRank: 7,
+    synopsis: "A monumental hip-hop tapestry weaving free jazz, funk, soul, and spoken word into a searing exploration of race, survivor's guilt, and identity.",
+    trivia: [
+      "Features jazz virtuosos Kamasi Washington, Thundercat, Robert Glasper, and George Clinton."
+    ],
+    reviews: [
+      {
+        id: "rev-tpab-1",
+        author: "SoulLyricist",
+        rating: 10,
+        title: "A modern literary and musical milestone",
+        content: "Kendrick created something that belongs alongside Miles Davis and Marvin Gaye.",
+        date: "2024-01-05",
+        helpfulCount: 1250
+      }
+    ],
+  },
+  {
+    id: 1262014,
+    title: "Nevermind",
+    release_date: "1991-09-24",
+    cover: "https://cdn-images.dzcdn.net/images/cover/f0282817b697279e56df13909962a54a/1000x1000-000000-80-0-0.jpg",
+    cover_big: "https://cdn-images.dzcdn.net/images/cover/f0282817b697279e56df13909962a54a/500x500-000000-80-0-0.jpg",
+    cover_xl: "https://cdn-images.dzcdn.net/images/cover/f0282817b697279e56df13909962a54a/1000x1000-000000-80-0-0.jpg",
+    cover_medium: "https://cdn-images.dzcdn.net/images/cover/f0282817b697279e56df13909962a54a/250x250-000000-80-0-0.jpg",
+    cover_small: "https://cdn-images.dzcdn.net/images/cover/f0282817b697279e56df13909962a54a/56x56-000000-80-0-0.jpg",
+    label: "DGC Records",
+    nb_tracks: 12,
+    duration: 2950,
+    fans: 245000,
+    genres: { data: [{ id: 152, name: "Grunge / Alternative" }] },
+    artist: {
+      id: 415,
+      name: "Nirvana",
+      picture_big: "https://cdn-images.dzcdn.net/images/artist/3ec5542ff520ee74e2befdaba32ef2ef/500x500-000000-80-0-0.jpg",
+      picture_xl: "https://cdn-images.dzcdn.net/images/artist/3ec5542ff520ee74e2befdaba32ef2ef/1000x1000-000000-80-0-0.jpg",
+    },
+    imdbRating: 9.5,
+    imdbVotes: 367000,
+    popularityRank: 8,
+    synopsis: "The sonic earthquake that blasted grunge rock out of Seattle and into global mainstream consciousness.",
+    trivia: [
+      "Produced by Butch Vig, who convinced Kurt Cobain to double-track vocals by citing John Lennon."
+    ],
+    reviews: [
+      {
+        id: "rev-nm-1",
+        author: "SeattleRocker",
+        rating: 10,
+        title: "A cultural earthquake",
+        content: "Raw aggression mixed with undeniable pop sensibilities that changed alternative music overnight.",
+        date: "2024-04-03",
+        helpfulCount: 610
+      }
+    ],
+  },
 ];
