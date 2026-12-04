@@ -135,9 +135,9 @@ export default function AlbumCard({
                 className={`hover:text-[#ea0f32] underline-offset-2 hover:underline cursor-pointer ${
                   isBookmarked ? "text-[#ea0f32] font-bold" : ""
                 }`}
-                title="Toggle Watchlist"
+                title="Toggle Saved"
               >
-                {isBookmarked ? "✓ WL" : "+ WL"}
+                {isBookmarked ? "✓ SAVED" : "+ SAVE"}
               </button>
             </div>
 

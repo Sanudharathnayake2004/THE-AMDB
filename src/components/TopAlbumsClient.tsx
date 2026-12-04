@@ -195,7 +195,7 @@ export default function TopAlbumsClient({
                     onClick={() => toggleWatchlist(album)}
                     className="hidden sm:inline hover:text-[#ea0f32] cursor-pointer"
                   >
-                    {isBookmarked ? "✓ WL" : "+ WL"}
+                    {isBookmarked ? "✓ SAVED" : "+ SAVE"}
                   </button>
                   <button
                     type="button"

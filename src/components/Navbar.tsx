@@ -12,7 +12,7 @@ const NAV_ITEMS = [
   { label: "ARCHIVE", href: "/top-albums" },
   { label: "GENRES", href: "/genres" },
   { label: "ARTISTS", href: "/artists" },
-  { label: "WATCHLIST", href: "/watchlist" },
+  { label: "SAVED", href: "/saved" },
 ];
 
 export default function Navbar() {
@@ -130,7 +130,7 @@ export default function Navbar() {
               >
                 <span>
                   {item.label}
-                  {item.href === "/watchlist" && watchlist.length > 0
+                  {item.href === "/saved" && watchlist.length > 0
                     ? ` (${watchlist.length})`
                     : ""}
                 </span>

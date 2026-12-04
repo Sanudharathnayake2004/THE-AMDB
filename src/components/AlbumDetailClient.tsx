@@ -231,7 +231,7 @@ export default function AlbumDetailClient({
                   : "border-[#3a3a36] text-[#c1c1bd] hover:border-[#c1c1bd] hover:text-[#e9e9e6]"
               }`}
             >
-              {isBookmarked ? "✓ IN WATCHLIST" : "+ WATCHLIST"}
+              {isBookmarked ? "✓ SAVED" : "+ SAVE"}
             </button>
 
             <button
