@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useMusic } from "@/context/MusicContext";
-import AlbumCard from "@/components/AlbumCard";
+import PaginatedAlbumGrid from "@/components/PaginatedAlbumGrid";
 import RatingModal from "@/components/RatingModal";
 
 export default function SavedPage() {
@@ -34,11 +34,7 @@ export default function SavedPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          {watchlist.map((album) => (
-            <AlbumCard key={album.id} album={album} />
-          ))}
-        </div>
+        <PaginatedAlbumGrid albums={watchlist} pageSize={10} />
       )}
 
       <RatingModal />

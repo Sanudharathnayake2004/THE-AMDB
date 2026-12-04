@@ -1,8 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { getArtistDetails } from "@/lib/api";
-import { Album } from "@/types/music";
-import AlbumCard from "@/components/AlbumCard";
+import PaginatedAlbumGrid from "@/components/PaginatedAlbumGrid";
 import RatingModal from "@/components/RatingModal";
 import type { Metadata } from "next";
 
@@ -102,11 +101,7 @@ export default async function ArtistPage({ params }: PageProps) {
         </h2>
 
         {albums.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-            {albums.map((album: Album) => (
-              <AlbumCard key={album.id} album={album} />
-            ))}
-          </div>
+          <PaginatedAlbumGrid albums={albums} pageSize={10} />
         ) : (
           <div className="font-mono text-xs uppercase text-black/70">
             NO RELEASES CATALOGED FOR THIS ARTIST.

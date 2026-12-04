@@ -1,7 +1,31 @@
-import { Album, Track, Review } from "@/types/music";
+import { Album, Review } from "@/types/music";
 import { CURATED_ALBUMS } from "./curatedAlbums";
 
 const DEEZER_BASE_URL = "https://api.deezer.com";
+
+// Official Deezer public genre IDs -> human-readable genre labels
+const DEEZER_GENRE_MAP: Record<number, string> = {
+  132: "Pop",
+  116: "Hip-Hop / Rap",
+  152: "Rock",
+  113: "Dance / Electronic",
+  165: "R&B",
+  85: "Alternative / Indie",
+  106: "Electronic",
+  466: "Folk",
+  144: "Reggae",
+  129: "Jazz",
+  84: "Country",
+  169: "Soul & Funk",
+  2: "African Music",
+  16: "Asian Music",
+  153: "Blues",
+  98: "Classical",
+  173: "Soundtrack / Score",
+  464: "Metal",
+  197: "Latin",
+  75: "Brazilian",
+};
 
 export function enrichAlbumWithIMDbData(album: Album, rank?: number): Album {
   if (album.imdbRating && album.imdbVotes) {
@@ -13,9 +37,9 @@ export function enrichAlbumWithIMDbData(album: Album, rank?: number): Album {
     .split("")
     .reduce((acc, char) => acc + char.charCodeAt(0), 0);
 
-  const baseRating = 7.5 + ((hash % 24) / 10);
-  const rating = Number(Math.min(9.8, Math.max(7.2, baseRating)).toFixed(1));
-  const votes = Math.floor(fans * 1.5 + (hash * 370) % 200000 + 15000);
+  const baseRating = 7.4 + ((hash % 23) / 10);
+  const rating = Number(Math.min(9.6, Math.max(7.2, baseRating)).toFixed(1));
+  const votes = Math.floor(fans * 1.5 + ((hash * 370) % 200000) + 15000);
 
   const fallbackReviews: Review[] = [
     {
@@ -55,6 +79,16 @@ export function enrichAlbumWithIMDbData(album: Album, rank?: number): Album {
 }
 
 function formatDeezerAlbum(item: any, rank?: number): Album {
+  const mappedGenreName =
+    typeof item.genre_id === "number" ? DEEZER_GENRE_MAP[item.genre_id] : undefined;
+
+  const genres =
+    item.genres?.data?.length > 0
+      ? item.genres
+      : mappedGenreName
+      ? { data: [{ id: item.genre_id, name: mappedGenreName }] }
+      : undefined;
+
   const formatted: Album = {
     id: item.id,
     title: item.title,
@@ -70,7 +104,7 @@ function formatDeezerAlbum(item: any, rank?: number): Album {
     nb_tracks: item.nb_tracks,
     duration: item.duration,
     fans: item.fans,
-    release_date: item.release_date || "2020-01-01",
+    release_date: item.release_date || "",
     record_type: item.record_type,
     explicit_lyrics: item.explicit_lyrics,
     artist: {
@@ -81,7 +115,7 @@ function formatDeezerAlbum(item: any, rank?: number): Album {
       picture_big: item.artist?.picture_big,
       picture_xl: item.artist?.picture_xl,
     },
-    genres: item.genres,
+    genres,
     tracks: item.tracks
       ? {
           data: item.tracks.data.map((t: any) => ({
@@ -104,15 +138,15 @@ function formatDeezerAlbum(item: any, rank?: number): Album {
 
 export async function getTrendingAlbums(): Promise<Album[]> {
   try {
-    const res = await fetch(`${DEEZER_BASE_URL}/chart/0/albums`, {
+    const res = await fetch(`${DEEZER_BASE_URL}/chart/0/albums?limit=30`, {
       next: { revalidate: 3600 },
     });
     if (res.ok) {
       const data = await res.json();
       if (data && data.data && data.data.length > 0) {
-        return data.data.map((item: any, idx: number) =>
-          formatDeezerAlbum(item, idx + 1)
-        );
+        return data.data
+          .filter((item: any) => Boolean(item.md5_image || item.cover_big))
+          .map((item: any, idx: number) => formatDeezerAlbum(item, idx + 1));
       }
     }
   } catch (err) {
@@ -123,6 +157,8 @@ export async function getTrendingAlbums(): Promise<Album[]> {
 
 export async function getTopRatedAlbums(): Promise<Album[]> {
   try {
+    // Iconic artists across Rock, Pop, Electronic, Hip-Hop, Jazz, R&B, Soul, Metal, Indie
+    // 18 queries x 15 albums = up to 270 -> deduplicated & capped cleanly at Top 250
     const searchQueries = [
       "Pink Floyd",
       "The Beatles",
@@ -132,24 +168,47 @@ export async function getTopRatedAlbums(): Promise<Album[]> {
       "Radiohead",
       "Kendrick Lamar",
       "Nirvana",
+      "David Bowie",
+      "Led Zeppelin",
+      "Miles Davis",
+      "Marvin Gaye",
+      "Prince",
+      "Frank Ocean",
+      "Aphex Twin",
+      "Boards of Canada",
+      "Stevie Wonder",
+      "Tame Impala",
+      "Bjork",
+      "Nas",
+      "Massive Attack",
+      "Nina Simone",
     ];
+
     const promises = searchQueries.map(async (query) => {
-      const res = await fetch(
-        `${DEEZER_BASE_URL}/search/album?q=${encodeURIComponent(query)}&limit=3`,
-        { next: { revalidate: 3600 } }
-      );
-      if (res.ok) {
-        const d = await res.json();
-        return d.data || [];
+      try {
+        const res = await fetch(
+          `${DEEZER_BASE_URL}/search/album?q=${encodeURIComponent(query)}&limit=14`,
+          { next: { revalidate: 3600 } }
+        );
+        if (res.ok) {
+          const d = await res.json();
+          return d.data || [];
+        }
+      } catch {
+        return [];
       }
       return [];
     });
 
     const results = await Promise.all(promises);
-    const flattened = results.flat();
+    const flattened = results
+      .flat()
+      .filter((item: any) => item && item.id && item.md5_image);
 
     if (flattened.length > 0) {
-      const unique = Array.from(new Map(flattened.map((a: any) => [a.id, a])).values());
+      const unique = Array.from(
+        new Map(flattened.map((a: any) => [a.id, a])).values()
+      );
       const mapped = unique.map((item: any, idx: number) =>
         formatDeezerAlbum(item, idx + 1)
       );
@@ -162,7 +221,6 @@ export async function getTopRatedAlbums(): Promise<Album[]> {
         const key = String(alb.id);
         const existing = byId.get(key);
         if (existing) {
-          // Prefer live Deezer cover art while preserving curated editorial metadata
           byId.set(key, {
             ...existing,
             cover: alb.cover || existing.cover,
@@ -175,9 +233,10 @@ export async function getTopRatedAlbums(): Promise<Album[]> {
           byId.set(key, alb);
         }
       }
-      return Array.from(byId.values()).sort(
-        (a, b) => (b.imdbRating || 0) - (a.imdbRating || 0)
-      );
+
+      return Array.from(byId.values())
+        .sort((a, b) => (b.imdbRating || 0) - (a.imdbRating || 0))
+        .slice(0, 250);
     }
   } catch (err) {
     console.error("Error fetching top rated albums:", err);
@@ -191,15 +250,15 @@ export async function searchAlbums(query: string): Promise<Album[]> {
 
   try {
     const res = await fetch(
-      `${DEEZER_BASE_URL}/search/album?q=${encodeURIComponent(query)}&limit=25`,
+      `${DEEZER_BASE_URL}/search/album?q=${encodeURIComponent(query)}&limit=50`,
       { cache: "no-store" }
     );
     if (res.ok) {
       const data = await res.json();
       if (data && data.data && data.data.length > 0) {
-        return data.data.map((item: any, idx: number) =>
-          formatDeezerAlbum(item, idx + 1)
-        );
+        return data.data
+          .filter((item: any) => item && item.id && item.md5_image)
+          .map((item: any, idx: number) => formatDeezerAlbum(item, idx + 1));
       }
     }
   } catch (err) {
@@ -257,7 +316,7 @@ export async function getArtistDetails(artistId: string | number): Promise<{
   try {
     const [artistRes, albumsRes] = await Promise.all([
       fetch(`${DEEZER_BASE_URL}/artist/${artistId}`),
-      fetch(`${DEEZER_BASE_URL}/artist/${artistId}/albums?limit=20`),
+      fetch(`${DEEZER_BASE_URL}/artist/${artistId}/albums?limit=50`),
     ]);
 
     let artistData = null;
@@ -268,9 +327,9 @@ export async function getArtistDetails(artistId: string | number): Promise<{
     }
     if (albumsRes.ok) {
       const albJson = await albumsRes.json();
-      albumsData = (albJson.data || []).map((a: any, i: number) =>
-        formatDeezerAlbum(a, i + 1)
-      );
+      albumsData = (albJson.data || [])
+        .filter((a: any) => a && a.id && a.md5_image)
+        .map((a: any, i: number) => formatDeezerAlbum(a, i + 1));
     }
 
     return { artist: artistData, albums: albumsData };

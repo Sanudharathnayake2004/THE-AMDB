@@ -6,6 +6,7 @@ import { Album } from "@/types/music";
 import { useMusic } from "@/context/MusicContext";
 import AlbumCard from "@/components/AlbumCard";
 import RatingModal from "@/components/RatingModal";
+import PaginationBar from "@/components/PaginationBar";
 
 interface TopAlbumsClientProps {
   initialAlbums: Album[];
@@ -13,6 +14,7 @@ interface TopAlbumsClientProps {
 }
 
 const GENRES = ["ALL", "ROCK", "POP", "ELECTRONIC", "HIP-HOP", "JAZZ", "R&B"];
+const PAGE_SIZE = 10;
 
 export default function TopAlbumsClient({
   initialAlbums,
@@ -29,6 +31,7 @@ export default function TopAlbumsClient({
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [selectedGenre, setSelectedGenre] = useState<string>("ALL");
   const [sortBy, setSortBy] = useState<string>("rating");
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   const filteredAndSortedAlbums = useMemo(() => {
     let list = [...initialAlbums];
@@ -58,12 +61,33 @@ export default function TopAlbumsClient({
     return list;
   }, [initialAlbums, selectedGenre, sortBy]);
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredAndSortedAlbums.length / PAGE_SIZE)
+  );
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * PAGE_SIZE;
+  const pageAlbums = filteredAndSortedAlbums.slice(
+    startIndex,
+    startIndex + PAGE_SIZE
+  );
+
+  const handleGenreChange = (genre: string) => {
+    setSelectedGenre(genre);
+    setCurrentPage(1);
+  };
+
+  const handleSortChange = (nextSort: string) => {
+    setSortBy(nextSort);
+    setCurrentPage(1);
+  };
+
   const activeHeadline =
     selectedGenre === "ALL" ? pageTitle : `GENRE: ${selectedGenre}`;
 
   return (
     <div className="w-full bg-[#b3b2ae] text-black min-h-screen px-4 sm:px-6 pt-8 sm:pt-12 pb-24">
-      {/* Huge Black Uppercase Heading matching Screenshot 2 */}
+      {/* Huge Black Uppercase Heading */}
       <header className="mb-10 sm:mb-14">
         <h1 className="display-black text-black text-3xl sm:text-5xl lg:text-[3.5rem] leading-[0.95]">
           {activeHeadline}
@@ -78,7 +102,7 @@ export default function TopAlbumsClient({
                 <button
                   key={g}
                   type="button"
-                  onClick={() => setSelectedGenre(g)}
+                  onClick={() => handleGenreChange(g)}
                   className={`inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                     active
                       ? "text-black font-bold underline underline-offset-4 decoration-[#ea0f32] decoration-2"
@@ -92,11 +116,16 @@ export default function TopAlbumsClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
+            <span className="text-black/60 hidden md:inline">
+              {filteredAndSortedAlbums.length} ALBUMS · PAGE {safePage}/{totalPages}
+            </span>
+            <span className="text-black/30 hidden md:inline">//</span>
+
             <label className="inline-flex items-center gap-2">
               <span className="text-black/60">SORT:</span>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={(e) => handleSortChange(e.target.value)}
                 className="bg-transparent border-b border-black text-black font-mono text-[11px] uppercase py-0.5 focus:outline-none cursor-pointer"
               >
                 <option value="rating">AMDB RATING</option>
@@ -136,18 +165,26 @@ export default function TopAlbumsClient({
         </div>
       </header>
 
-      {/* Grid View (Exact Screenshot 2 4-column proof-sheet grid) */}
-      {viewMode === "grid" ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          {filteredAndSortedAlbums.map((album, idx) => (
-            <AlbumCard key={album.id} album={album} rank={idx + 1} />
+      {/* Grid View (10 album tiles per page -> 5x2 even rows on desktop) */}
+      {pageAlbums.length === 0 ? (
+        <div className="font-mono text-xs uppercase text-black/70 py-12">
+          NO ALBUMS FOUND FOR THIS FILTER.
+        </div>
+      ) : viewMode === "grid" ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-5 sm:gap-6">
+          {pageAlbums.map((album, idx) => (
+            <AlbumCard
+              key={album.id}
+              album={album}
+              rank={startIndex + idx + 1}
+            />
           ))}
         </div>
       ) : (
-        /* Minimal Monospace Index List View */
+        /* Minimal Monospace Index List View (10 per page) */
         <div className="divide-y divide-black/20 border-t border-b border-black/20 font-mono">
-          {filteredAndSortedAlbums.map((album, idx) => {
-            const rank = idx + 1;
+          {pageAlbums.map((album, idx) => {
+            const rank = startIndex + idx + 1;
             const rankStr =
               rank < 10 ? `00${rank}` : rank < 100 ? `0${rank}` : `${rank}`;
             const isBookmarked = isInWatchlist(album.id);
@@ -175,8 +212,8 @@ export default function TopAlbumsClient({
                       {album.artist.name} – {album.title}
                     </Link>
                     <div className="text-[10px] uppercase opacity-70 truncate mt-0.5">
-                      {album.release_date?.slice(0, 4) || "LP"} //{" "}
-                      {album.genres?.data?.[0]?.name || "MUSIC"}
+                      {album.release_date ? `${album.release_date.slice(0, 4)} // ` : ""}
+                      {album.genres?.data?.[0]?.name || "ALBUM"}
                     </div>
                   </div>
                 </div>
@@ -223,6 +260,15 @@ export default function TopAlbumsClient({
           })}
         </div>
       )}
+
+      {/* Bottom Pagination Tab Bar */}
+      <PaginationBar
+        currentPage={safePage}
+        totalPages={totalPages}
+        totalItems={filteredAndSortedAlbums.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setCurrentPage}
+      />
 
       <RatingModal />
     </div>

@@ -61,7 +61,8 @@ export default function AlbumCard({
 
   const genreLabel =
     album.genres?.data?.map((g) => g.name).join(" / ") || "MUSIC / ALBUM";
-  const topMeta = album.label || album.release_date?.slice(0, 4) || "";
+  const topMeta =
+    album.label || album.release_date?.slice(0, 4) || album.record_type || "ALBUM";
   const displayTitle = featured
     ? album.title
     : `${album.artist.name} – ${album.title}`;

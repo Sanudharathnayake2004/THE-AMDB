@@ -1,6 +1,6 @@
 import React from "react";
 import { searchAlbums } from "@/lib/api";
-import AlbumCard from "@/components/AlbumCard";
+import PaginatedAlbumGrid from "@/components/PaginatedAlbumGrid";
 import RatingModal from "@/components/RatingModal";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -48,11 +48,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          {albums.map((album) => (
-            <AlbumCard key={album.id} album={album} />
-          ))}
-        </div>
+        <PaginatedAlbumGrid albums={albums} pageSize={10} />
       )}
 
       <RatingModal />
