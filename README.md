@@ -88,6 +88,7 @@ music-imdb/
 │   │   ├── watchlist/page.tsx           # Legacy redirect -> /saved
 │   │   └── api/
 │   │       ├── album/[id]/route.ts      # Album lookup endpoint (used for client hydration)
+│   │       ├── preview/route.ts         # Fresh 30s audio preview resolver (Deezer + iTunes fallback)
 │   │       ├── search/route.ts          # Unified instant-search proxy (artists + albums)
 │   │       ├── search/artists/route.ts  # Artist-only search proxy
 │   │       └── streaming-links/route.ts # Spotify, Apple Music (iTunes UPC/Search) & Deezer link resolver

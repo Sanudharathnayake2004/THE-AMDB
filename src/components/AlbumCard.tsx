@@ -25,7 +25,7 @@ export default function AlbumCard({
     isInWatchlist,
     getUserRating,
     openRatingModal,
-    playTrack,
+    playAlbumPreview,
   } = useMusic();
 
   const isBookmarked = isInWatchlist(album.id);
@@ -34,19 +34,7 @@ export default function AlbumCard({
   const handlePreview = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-
-    const track =
-      album.tracks?.data?.find((t) => !!t.preview) ||
-      album.tracks?.data?.[0] || {
-        id: `prev-${album.id}`,
-        title: album.title,
-        duration: 30,
-        preview:
-          album.tracks?.data?.[0]?.preview ||
-          "https://cdnt-preview.dzcdn.net/api/1/1/0/7/5/0/07518f22d42381002ef9cae12a75eb0b.mp3",
-      };
-
-    playTrack(track, album);
+    void playAlbumPreview(album);
   };
 
   const handleWatchlistClick = (e: React.MouseEvent) => {

@@ -24,6 +24,8 @@ export default function AlbumDetailClient({
     getUserRating,
     openRatingModal,
     playTrack,
+    playAlbumPreview,
+    togglePlay,
     currentTrack,
     isPlaying,
     addUserReview,
@@ -52,14 +54,24 @@ export default function AlbumDetailClient({
   };
 
   const handlePlaySpecificTrack = (track: Track) => {
-    playTrack(track, album);
+    if (currentTrack?.id === track.id) {
+      togglePlay();
+      return;
+    }
+    if (track.preview) {
+      playTrack(track, album);
+    } else {
+      void playAlbumPreview(album, track);
+    }
   };
 
   const handlePlayFirstTrack = () => {
     const track =
       album.tracks?.data?.find((t) => !!t.preview) || album.tracks?.data?.[0];
-    if (track) {
+    if (track?.preview) {
       playTrack(track, album);
+    } else {
+      void playAlbumPreview(album, track);
     }
   };
 

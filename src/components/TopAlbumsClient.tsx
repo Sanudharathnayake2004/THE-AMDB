@@ -25,7 +25,7 @@ export default function TopAlbumsClient({
     isInWatchlist,
     getUserRating,
     openRatingModal,
-    playTrack,
+    playAlbumPreview,
   } = useMusic();
 
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -237,17 +237,7 @@ export default function TopAlbumsClient({
                   <button
                     type="button"
                     onClick={() => {
-                      const track =
-                        album.tracks?.data?.find((t) => !!t.preview) ||
-                        album.tracks?.data?.[0] || {
-                          id: `p-${album.id}`,
-                          title: album.title,
-                          duration: 30,
-                          preview:
-                            album.tracks?.data?.[0]?.preview ||
-                            "https://cdnt-preview.dzcdn.net/api/1/1/0/7/5/0/07518f22d42381002ef9cae12a75eb0b.mp3",
-                        };
-                      playTrack(track, album);
+                      void playAlbumPreview(album);
                     }}
                     className="hover:text-[#ea0f32] cursor-pointer font-bold"
                     title="Play 30s Preview"

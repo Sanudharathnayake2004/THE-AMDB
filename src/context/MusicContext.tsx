@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+} from "react";
 import { Album, Track, Review } from "@/types/music";
 
 export type StreamingService = "spotify" | "appleMusic" | "deezer";
@@ -9,7 +16,12 @@ interface MusicContextType {
   currentTrack: Track | null;
   currentAlbum: Album | null;
   isPlaying: boolean;
+  isLoadingPreview: boolean;
+  audioError: string | null;
   playTrack: (track: Track, album: Album) => void;
+  playAlbumPreview: (album: Album, preferredTrack?: Track) => Promise<void>;
+  updateCurrentTrackPreview: (previewUrl: string) => void;
+  setAudioError: (message: string | null) => void;
   pauseTrack: () => void;
   resumeTrack: () => void;
   togglePlay: () => void;
@@ -49,6 +61,9 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   const [currentTrack, setCurrentTrack] = useState<Track | null>(null);
   const [currentAlbum, setCurrentAlbum] = useState<Album | null>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isLoadingPreview, setIsLoadingPreview] = useState<boolean>(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
+  const previewRequestIdRef = useRef(0);
 
   const [watchlist, setWatchlist] = useState<Album[]>([]);
   const [userRatings, setUserRatings] = useState<Record<string, number>>({});
@@ -198,31 +213,117 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     return userReviews[String(albumId)] || [];
   };
 
-  const playTrack = (track: Track, album: Album) => {
+  const playTrack = useCallback((track: Track, album: Album) => {
+    previewRequestIdRef.current += 1;
+    setIsLoadingPreview(false);
+    setAudioError(null);
     setCurrentTrack(track);
     setCurrentAlbum(album);
     setIsPlaying(true);
-  };
+  }, []);
 
-  const pauseTrack = () => {
+  const playAlbumPreview = useCallback(
+    async (album: Album, preferredTrack?: Track) => {
+      const requestId = ++previewRequestIdRef.current;
+
+      setAudioError(null);
+      setIsLoadingPreview(true);
+      setIsPlaying(false);
+      setCurrentAlbum(album);
+      setCurrentTrack({
+        id: preferredTrack?.id ?? `loading-${album.id}`,
+        title: preferredTrack?.title || album.title,
+        duration: preferredTrack?.duration || 30,
+      });
+
+      const params = new URLSearchParams({
+        albumId: String(album.id),
+        artist: album.artist?.name || "",
+        title: album.title || "",
+      });
+      if (preferredTrack?.id) {
+        params.set("trackId", String(preferredTrack.id));
+      }
+      if (preferredTrack?.title) {
+        params.set("trackTitle", preferredTrack.title);
+      }
+
+      try {
+        const res = await fetch(`/api/preview?${params.toString()}`, {
+          cache: "no-store",
+        });
+
+        if (previewRequestIdRef.current !== requestId) return;
+
+        if (res.ok) {
+          const data = (await res.json()) as {
+            preview?: string | null;
+            track?: Track | null;
+          };
+          if (data.preview) {
+            const resolvedTrack: Track = data.track
+              ? {
+                  ...data.track,
+                  id: preferredTrack?.id ?? data.track.id,
+                  title: preferredTrack?.title || data.track.title,
+                  preview: data.preview,
+                }
+              : {
+                  id: preferredTrack?.id ?? `prev-${album.id}`,
+                  title: preferredTrack?.title || album.title,
+                  duration: preferredTrack?.duration || 30,
+                  preview: data.preview,
+                };
+
+            setCurrentTrack(resolvedTrack);
+            setIsLoadingPreview(false);
+            setIsPlaying(true);
+            return;
+          }
+        }
+
+        setIsLoadingPreview(false);
+        setIsPlaying(false);
+        setAudioError("NO 30S PREVIEW AVAILABLE FOR THIS RELEASE");
+      } catch (err) {
+        console.error("Failed to fetch audio preview:", err);
+        if (previewRequestIdRef.current !== requestId) return;
+        setIsLoadingPreview(false);
+        setIsPlaying(false);
+        setAudioError("FAILED TO LOAD AUDIO PREVIEW");
+      }
+    },
+    []
+  );
+
+  const updateCurrentTrackPreview = useCallback((previewUrl: string) => {
+    setCurrentTrack((prev) =>
+      prev ? { ...prev, preview: previewUrl } : prev
+    );
+    setAudioError(null);
+  }, []);
+
+  const pauseTrack = useCallback(() => {
     setIsPlaying(false);
-  };
+  }, []);
 
-  const resumeTrack = () => {
-    if (currentTrack) {
-      setIsPlaying(true);
-    }
-  };
+  const resumeTrack = useCallback(() => {
+    setIsPlaying(true);
+  }, []);
 
-  const togglePlay = () => {
+  const togglePlay = useCallback(() => {
+    setAudioError(null);
     setIsPlaying((prev) => !prev);
-  };
+  }, []);
 
-  const closePlayer = () => {
+  const closePlayer = useCallback(() => {
+    previewRequestIdRef.current += 1;
     setIsPlaying(false);
+    setIsLoadingPreview(false);
+    setAudioError(null);
     setCurrentTrack(null);
     setCurrentAlbum(null);
-  };
+  }, []);
 
   const setPreferredService = (service: StreamingService) => {
     setPreferredServiceState(service);
@@ -249,7 +350,12 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         currentTrack,
         currentAlbum,
         isPlaying,
+        isLoadingPreview,
+        audioError,
         playTrack,
+        playAlbumPreview,
+        updateCurrentTrackPreview,
+        setAudioError,
         pauseTrack,
         resumeTrack,
         togglePlay,
