@@ -2,11 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Album, Track } from "@/types/music";
+import { Album, Track, Review } from "@/types/music";
 import { useMusic } from "@/context/MusicContext";
+import RatingModal from "@/components/RatingModal";
 import AlbumCard from "@/components/AlbumCard";
-import { RedScribble, BlimpArrow } from "@/components/BlimpDecorations";
-import { Play, Pause } from "lucide-react";
+import { BlimpArrow } from "@/components/BlimpDecorations";
 
 interface AlbumDetailClientProps {
   album: Album;
@@ -17,7 +17,38 @@ export default function AlbumDetailClient({
   album,
   relatedAlbums,
 }: AlbumDetailClientProps) {
-  const { playTrack, currentTrack, isPlaying } = useMusic();
+  const {
+    toggleWatchlist,
+    isInWatchlist,
+    getUserRating,
+    openRatingModal,
+    playTrack,
+    currentTrack,
+    isPlaying,
+    addUserReview,
+    getAlbumUserReviews,
+  } = useMusic();
+
+  const isBookmarked = isInWatchlist(album.id);
+  const userRating = getUserRating(album.id);
+  const userReviews = getAlbumUserReviews(album.id);
+
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewAuthor, setReviewAuthor] = useState("");
+  const [reviewTitle, setReviewTitle] = useState("");
+  const [reviewContent, setReviewContent] = useState("");
+  const [reviewRating, setReviewRating] = useState(10);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const allReviews: Review[] = [...userReviews, ...(album.reviews || [])];
+
+  const handleShare = () => {
+    if (typeof window !== "undefined") {
+      navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    }
+  };
 
   const handlePlaySpecificTrack = (track: Track) => {
     playTrack(track, album);
@@ -25,11 +56,26 @@ export default function AlbumDetailClient({
 
   const handlePlayFirstTrack = () => {
     const track =
-      album.tracks?.data?.find((t) => !!t.preview) ||
-      album.tracks?.data?.[0];
+      album.tracks?.data?.find((t) => !!t.preview) || album.tracks?.data?.[0];
     if (track) {
       playTrack(track, album);
     }
+  };
+
+  const handleSubmitReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewTitle.trim() || !reviewContent.trim()) return;
+
+    addUserReview(album.id, {
+      author: reviewAuthor.trim() || "ANONYMOUS",
+      rating: reviewRating,
+      title: reviewTitle.trim(),
+      content: reviewContent.trim(),
+    });
+
+    setReviewTitle("");
+    setReviewContent("");
+    setShowReviewForm(false);
   };
 
   const formatTrackDuration = (secs: number) => {
@@ -38,178 +84,380 @@ export default function AlbumDetailClient({
     return `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
   };
 
-  const genreName =
-    album.genres?.data?.map((g) => g.name).join(" / ") ||
-    "Ambient / Modern Classical";
+  const genreLabel =
+    album.genres?.data?.map((g) => g.name).join(" / ") || "MUSIC / ALBUM";
+  const releaseYear = album.release_date?.slice(0, 4) || "—";
 
   return (
-    <div className="select-none">
-      {/* 1. TOP HERO SECTION on Concrete Background (Exact replica of Image 3) */}
-      <section className="bg-[#b3b2ae] px-4 sm:px-8 py-8 sm:py-12 border-b border-[#121212]">
-        <div className="max-w-[1600px] mx-auto flex flex-col lg:flex-row items-start justify-between gap-8 lg:gap-12">
-          {/* Huge Display Hero Title */}
-          <div className="flex-1">
-            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-[-0.03em] text-[#121212] font-sans leading-[0.88] break-words">
-              {album.artist?.name ? `${album.artist.name} – ${album.title}` : album.title}
+    <div className="w-full">
+      {/* =================================================================
+          TOP HALF: CONCRETE GREY HERO (#b3b2ae) — EXACT BLIMP.GR SPLIT
+          ================================================================= */}
+      <section className="w-full bg-[#b3b2ae] text-black px-4 sm:px-6 pt-6 sm:pt-10 pb-10 sm:pb-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start lg:items-end">
+          {/* Giant Ultra-Bold Display Title */}
+          <div className="lg:col-span-7">
+            <h1
+              className="display-black text-black leading-[0.86] break-words"
+              style={{ fontSize: "clamp(2.6rem, 7.2vw, 6.8rem)" }}
+            >
+              {album.artist.name} – {album.title}
             </h1>
           </div>
 
-          {/* Large Square Artwork with Corner Crop Marks (Image 3 style) */}
-          <div className="w-full sm:w-auto flex-shrink-0 flex justify-center lg:justify-end">
-            <div
-              onClick={handlePlayFirstTrack}
-              className="crops-f relative aspect-square w-64 sm:w-80 md:w-96 cursor-pointer overflow-hidden group shadow-md"
-              title="Click to play 30s preview"
-            >
+          {/* Right Album Artwork with Black Printer Crop Marks */}
+          <div className="lg:col-span-5 flex lg:justify-end">
+            <div className="crops-f w-full max-w-[390px] aspect-square bg-[#121212]">
               <img
                 src={album.cover_xl || album.cover_big || album.cover}
                 alt={album.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="w-full h-full object-cover block"
               />
-              <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <Play className="w-8 h-8 text-white fill-current" />
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. BOTTOM INFO SECTION on Solid Pitch Black (Exact replica of Image 3) */}
-      <section className="bg-[#121212] text-white px-4 sm:px-8 py-10 sm:py-16 font-mono">
-        <div className="max-w-[1600px] mx-auto">
-          {/* ★ ALBUM INFO (Image 3 Left Tag) */}
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider mb-8 text-white">
-            <RedScribble className="w-3 h-2.5 text-[#ea0f32]" />
-            <span>Album Info</span>
-          </div>
+      {/* =================================================================
+          BOTTOM HALF: MATTE BLACK EDITORIAL INFO (#121212) — EXACT BLIMP.GR
+          ================================================================= */}
+      <section className="w-full bg-[#121212] text-[#c1c1bd] font-mono relative px-4 sm:px-6 pt-8 pb-24">
+        {/* Top-left ALBUM INFO label */}
+        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-[#c1c1bd] mb-12 sm:mb-20">
+          <span>ALBUM INFO</span>
+        </div>
 
-          {/* Meta Row with Bracketed Crop Labels (Image 3 format) */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10 text-xs">
-            {/* ┌artist + title┐ */}
+        {/* Offset Editorial Column (matching Screenshot 3) */}
+        <div className="md:pl-[20%] lg:pl-[24%] md:pr-[6%] max-w-6xl">
+          {/* Metadata Row with Diagonal Cropped Lowercase Labels (.crops-h--w) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-10 gap-x-8 mb-16 sm:mb-20">
             <div>
-              <span className="crops-bracket text-[10px] text-[#888] lowercase block mb-2">
+              <span className="crops-h crops-h--w text-[11px] lowercase tracking-wider text-[#c1c1bd] mb-4">
                 artist + title
               </span>
-              <div className="text-white uppercase font-bold text-sm">
-                {album.artist?.name} – {album.title}
+              <div className="text-xs uppercase leading-relaxed tracking-[0.05em] text-[#e9e9e6] mt-3">
+                <Link
+                  href={`/artist/${album.artist.id}`}
+                  className="hover:text-[#ea0f32] underline underline-offset-4 transition-colors"
+                >
+                  {album.artist.name}
+                </Link>{" "}
+                – {album.title}
               </div>
             </div>
 
-            {/* ┌genre┐ */}
             <div>
-              <span className="crops-bracket text-[10px] text-[#888] lowercase block mb-2">
+              <span className="crops-h crops-h--w text-[11px] lowercase tracking-wider text-[#c1c1bd] mb-4">
                 genre
               </span>
-              <div>
+              <div className="text-xs uppercase leading-relaxed tracking-[0.05em] mt-3">
                 <Link
-                  href={`/search?q=${encodeURIComponent(album.genres?.data?.[0]?.name || "Ambient")}`}
-                  className="text-white hover:text-[#ea0f32] underline uppercase font-bold text-sm"
+                  href={`/search?q=${encodeURIComponent(
+                    album.genres?.data?.[0]?.name || album.artist.name
+                  )}`}
+                  className="underline underline-offset-4 text-[#c1c1bd] hover:text-[#e9e9e6] transition-colors"
                 >
-                  {genreName}
+                  {genreLabel}
                 </Link>
               </div>
             </div>
 
-            {/* ┌year┐ */}
             <div>
-              <span className="crops-bracket text-[10px] text-[#888] lowercase block mb-2">
+              <span className="crops-h crops-h--w text-[11px] lowercase tracking-wider text-[#c1c1bd] mb-4">
                 year
               </span>
-              <div className="text-white font-bold text-sm">
-                {album.release_date?.slice(0, 4) || "2002"}
+              <div className="text-xs uppercase leading-relaxed tracking-[0.05em] text-[#e9e9e6] mt-3">
+                {releaseYear}
               </div>
             </div>
 
-            {/* ┌rating┐ */}
             <div>
-              <span className="crops-bracket text-[10px] text-[#888] lowercase block mb-2">
-                score
+              <span className="crops-h crops-h--w text-[11px] lowercase tracking-wider text-[#c1c1bd] mb-4">
+                amdb rating
               </span>
-              <div className="text-[#f5c518] font-bold text-sm">
-                ★ {album.imdbRating || 9.8} / 10
+              <div className="text-xs uppercase leading-relaxed tracking-[0.05em] text-[#e9e9e6] mt-3">
+                <span className="text-[#f5c518] font-bold">
+                  ★ {album.imdbRating || 9.4} / 10
+                </span>
+                <div className="text-[10px] text-[#888882] mt-0.5">
+                  {(album.imdbVotes || 180000).toLocaleString()} VOTES
+                </div>
               </div>
             </div>
           </div>
 
-          {/* All-Caps Monospaced Description (Image 3 format) */}
-          <div className="max-w-4xl text-xs uppercase leading-relaxed text-[#c1c1bd] mb-12 space-y-4">
-            <p>{album.synopsis}</p>
+          {/* Uppercase Monospace Synopsis Paragraph (matching Screenshot 3) */}
+          <div className="max-w-2xl mb-14">
+            <p className="text-xs uppercase leading-[1.9] tracking-[0.06em] text-[#c1c1bd]">
+              {album.synopsis}
+            </p>
+            {album.label && (
+              <p className="text-[11px] uppercase tracking-[0.06em] text-[#7c7c76] mt-4">
+                LABEL: {album.label} //{" "}
+                {album.nb_tracks || album.tracks?.data?.length || 10} TRACKS
+                {album.duration ? ` // ${Math.floor(album.duration / 60)} MIN` : ""}
+              </p>
+            )}
           </div>
 
-          {/* Audio Preview Trigger Button */}
-          <div className="mb-12">
+          {/* Minimal IMDb Interactive Action Controls */}
+          <div className="flex flex-wrap items-center gap-3 mb-20 pb-10 border-b border-[#242424]">
             <button
+              type="button"
               onClick={handlePlayFirstTrack}
-              className="bg-[#ea0f32] hover:bg-[#ff1a35] text-white text-xs uppercase font-bold px-6 py-3 transition flex items-center gap-2"
+              className="px-4 py-2.5 bg-[#ea0f32] hover:bg-[#ff1c3f] text-white text-[11px] uppercase tracking-[0.08em] font-bold transition-colors cursor-pointer"
             >
-              <Play className="w-4 h-4 fill-current" />
-              <span>Stream 30s Audio Preview</span>
+              ▶ PLAY 30S PREVIEW
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openRatingModal(album)}
+              className={`px-4 py-2.5 border text-[11px] uppercase tracking-[0.08em] transition-colors cursor-pointer ${
+                userRating
+                  ? "border-[#f5c518] text-[#f5c518]"
+                  : "border-[#3a3a36] text-[#c1c1bd] hover:border-[#c1c1bd] hover:text-[#e9e9e6]"
+              }`}
+            >
+              {userRating ? `★ YOUR RATING: ${userRating}/10` : "★ RATE ALBUM"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleWatchlist(album)}
+              className={`px-4 py-2.5 border text-[11px] uppercase tracking-[0.08em] transition-colors cursor-pointer ${
+                isBookmarked
+                  ? "border-[#c1c1bd] bg-[#c1c1bd] text-[#121212] font-bold"
+                  : "border-[#3a3a36] text-[#c1c1bd] hover:border-[#c1c1bd] hover:text-[#e9e9e6]"
+              }`}
+            >
+              {isBookmarked ? "✓ IN WATCHLIST" : "+ WATCHLIST"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleShare}
+              className="px-4 py-2.5 border border-[#2a2a28] text-[#888882] hover:text-[#e9e9e6] hover:border-[#555] text-[11px] uppercase tracking-[0.08em] transition-colors cursor-pointer"
+            >
+              {copiedLink ? "LINK COPIED" : "SHARE"}
             </button>
           </div>
 
           {/* Tracklist Cue Sheet */}
-          {album.tracks?.data && album.tracks.data.length > 0 && (
-            <div className="my-12">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#888] mb-4">
-                Tracklist Specification
-              </h3>
-              <div className="border border-[#2a2a2a] divide-y divide-[#222] max-w-4xl">
-                {album.tracks.data.map((track, idx) => {
+          <div className="mb-20">
+            <span className="crops-h crops-h--w text-[11px] lowercase tracking-wider text-[#c1c1bd] mb-6">
+              tracklist
+            </span>
+
+            <div className="mt-4 divide-y divide-[#222220] border-t border-b border-[#222220]">
+              {album.tracks?.data && album.tracks.data.length > 0 ? (
+                album.tracks.data.map((track, idx) => {
                   const isPlayingNow = isPlaying && currentTrack?.id === track.id;
                   const pos = idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`;
 
                   return (
-                    <div
+                    <button
                       key={track.id}
+                      type="button"
                       onClick={() => handlePlaySpecificTrack(track)}
-                      className="flex items-center justify-between p-3 hover:bg-[#1a1a1a] transition cursor-pointer group"
+                      className={`w-full text-left flex items-center justify-between gap-4 py-3 px-2 transition-colors group cursor-pointer ${
+                        isPlayingNow
+                          ? "bg-[#1c1c1a] text-[#e9e9e6]"
+                          : "hover:bg-[#181816] text-[#c1c1bd]"
+                      }`}
                     >
-                      <div className="flex items-center gap-4">
-                        <button className="text-[#888] group-hover:text-white">
-                          {isPlayingNow ? (
-                            <Pause className="w-3.5 h-3.5 fill-current text-[#ea0f32]" />
-                          ) : (
-                            <Play className="w-3.5 h-3.5 fill-current" />
-                          )}
-                        </button>
-                        <span className="text-xs text-[#666]">{pos}</span>
-                        <span className={`text-xs uppercase font-bold ${isPlayingNow ? "text-[#ea0f32]" : "text-white"}`}>
+                      <div className="flex items-center gap-4 min-w-0">
+                        <span
+                          className={`text-[11px] w-5 ${
+                            isPlayingNow ? "text-[#ea0f32]" : "text-[#6c6c66] group-hover:text-[#ea0f32]"
+                          }`}
+                        >
+                          {isPlayingNow ? "❚❚" : "▶"}
+                        </span>
+                        <span className="text-[11px] text-[#6c6c66] w-6">
+                          {pos}
+                        </span>
+                        <span
+                          className={`text-xs uppercase tracking-[0.04em] truncate ${
+                            isPlayingNow
+                              ? "text-[#ea0f32] font-bold"
+                              : "group-hover:text-[#e9e9e6]"
+                          }`}
+                        >
                           {track.title}
                         </span>
                       </div>
-                      <span className="text-xs text-[#666]">
+                      <span className="text-[11px] text-[#7a7a74] flex-shrink-0">
                         {formatTrackDuration(track.duration)}
                       </span>
-                    </div>
+                    </button>
                   );
-                })}
-              </div>
+                })
+              ) : (
+                <div className="py-6 text-xs uppercase text-[#7a7a74]">
+                  NO TRACKS AVAILABLE IN PUBLIC API RECORD.
+                </div>
+              )}
             </div>
-          )}
+          </div>
 
-          {/* "SOMEWHAT RELATIVE" Section */}
-          {relatedAlbums.length > 0 && (
-            <div className="mt-16 pt-12 border-t border-[#222]">
-              <div className="flex items-baseline gap-3 text-3xl sm:text-5xl font-black uppercase text-white font-sans tracking-tight mb-8">
-                <span>SOME</span>
-                <span>WHAT</span>
-                <span className="text-[#ea0f32] flex items-center">
-                  <BlimpArrow className="w-8 h-8 text-[#ea0f32] mr-2" />
-                  RELATIVE
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {relatedAlbums.slice(0, 4).map((rel) => (
-                  <div key={rel.id}>
-                    <AlbumCard album={rel} />
-                  </div>
+          {/* Trivia */}
+          {album.trivia && album.trivia.length > 0 && (
+            <div className="mb-20">
+              <span className="crops-h crops-h--w text-[11px] lowercase tracking-wider text-[#c1c1bd] mb-6">
+                trivia + notes
+              </span>
+              <ul className="mt-4 space-y-3 max-w-2xl">
+                {album.trivia.map((item, i) => (
+                  <li
+                    key={i}
+                    className="text-xs uppercase leading-[1.8] tracking-[0.05em] text-[#b0b0aa] flex items-start gap-3"
+                  >
+                    <span className="text-[#ea0f32] mt-0.5">—</span>
+                    <span>{item}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
+
+          {/* User Reviews */}
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <span className="crops-h crops-h--w text-[11px] lowercase tracking-wider text-[#c1c1bd]">
+                user reviews ({allReviews.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowReviewForm((prev) => !prev)}
+                className="text-[11px] uppercase tracking-[0.08em] text-[#ea0f32] hover:underline cursor-pointer"
+              >
+                {showReviewForm ? "[ CLOSE FORM ]" : "[ + WRITE A REVIEW ]"}
+              </button>
+            </div>
+
+            {showReviewForm && (
+              <form
+                onSubmit={handleSubmitReview}
+                className="p-5 bg-[#181816] border border-[#2c2c28] mb-8 space-y-4 max-w-2xl"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input
+                    type="text"
+                    placeholder="YOUR HANDLE..."
+                    value={reviewAuthor}
+                    onChange={(e) => setReviewAuthor(e.target.value)}
+                    className="bg-[#121212] border border-[#2e2e2a] px-3 py-2 text-xs uppercase text-[#e9e9e6] placeholder-[#666] focus:outline-none focus:border-[#c1c1bd]"
+                  />
+                  <select
+                    value={reviewRating}
+                    onChange={(e) => setReviewRating(Number(e.target.value))}
+                    className="bg-[#121212] border border-[#2e2e2a] px-3 py-2 text-xs uppercase text-[#e9e9e6] focus:outline-none focus:border-[#c1c1bd]"
+                  >
+                    {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => (
+                      <option key={n} value={n}>
+                        RATING: {n} / 10
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <input
+                  type="text"
+                  placeholder="REVIEW HEADLINE..."
+                  value={reviewTitle}
+                  onChange={(e) => setReviewTitle(e.target.value)}
+                  required
+                  className="w-full bg-[#121212] border border-[#2e2e2a] px-3 py-2 text-xs uppercase text-[#e9e9e6] placeholder-[#666] focus:outline-none focus:border-[#c1c1bd]"
+                />
+
+                <textarea
+                  rows={4}
+                  placeholder="WRITE YOUR REVIEW..."
+                  value={reviewContent}
+                  onChange={(e) => setReviewContent(e.target.value)}
+                  required
+                  className="w-full bg-[#121212] border border-[#2e2e2a] px-3 py-2 text-xs uppercase text-[#e9e9e6] placeholder-[#666] focus:outline-none focus:border-[#c1c1bd]"
+                />
+
+                <div className="flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowReviewForm(false)}
+                    className="px-4 py-2 text-[11px] uppercase text-[#888] hover:text-[#e9e9e6]"
+                  >
+                    CANCEL
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 bg-[#ea0f32] text-white text-[11px] font-bold uppercase tracking-wider hover:bg-[#ff1c3f]"
+                  >
+                    SUBMIT REVIEW
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="space-y-6 max-w-2xl">
+              {allReviews.map((rev) => (
+                <div
+                  key={rev.id}
+                  className="pb-6 border-b border-[#222220] space-y-2"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase">
+                    <div className="flex items-center gap-3">
+                      <span className="text-[#f5c518] font-bold">
+                        ★ {rev.rating}/10
+                      </span>
+                      <span className="text-[#e9e9e6] font-bold">
+                        {rev.title}
+                      </span>
+                    </div>
+                    <span className="text-[#777770]">
+                      {rev.author} // {rev.date}
+                    </span>
+                  </div>
+                  <p className="text-xs uppercase leading-[1.8] tracking-[0.04em] text-[#a6a6a0]">
+                    {rev.content}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
+
+      {/* =================================================================
+          RELATED SECTION: "SOMEWHAT RELATIVE" ON CONCRETE GREY (#b3b2ae)
+          ================================================================= */}
+      {relatedAlbums.length > 0 && (
+        <section className="w-full bg-[#b3b2ae] text-black px-4 sm:px-6 py-14 sm:py-20 pb-24">
+          <header className="mb-12">
+            <div
+              className="display-black text-black leading-[0.86] flex flex-wrap items-center justify-between gap-4"
+              style={{ fontSize: "clamp(2.5rem, 8vw, 7rem)" }}
+            >
+              <span>SOME</span>
+              <span>WHAT</span>
+            </div>
+            <div
+              className="display-black text-black leading-[0.86] flex items-center gap-3 sm:gap-5 mt-1"
+              style={{ fontSize: "clamp(2.5rem, 8vw, 7rem)" }}
+            >
+              <BlimpArrow className="w-10 h-10 sm:w-16 sm:h-16 text-[#ea0f32] flex-shrink-0" />
+              <span>RELATIVE</span>
+            </div>
+          </header>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            {relatedAlbums.slice(0, 4).map((item) => (
+              <AlbumCard key={item.id} album={item} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <RatingModal />
     </div>
   );
 }

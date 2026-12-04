@@ -6,8 +6,8 @@ import GlobalAudioPlayer from "@/components/GlobalAudioPlayer";
 import { MusicProvider } from "@/context/MusicContext";
 
 export const metadata: Metadata = {
-  title: "The Blimp x AMDb — Independent Album & Music Proof Archive",
-  description: "Non-Rigid Transmissions. Runs on Helium & Vinyl. An IMDb-style album proof sheet database powered by public music APIs.",
+  title: "THE AMDB — Music Album Database",
+  description: "An IMDb-powered music album archive and proof-sheet index styled after The Blimp.",
   icons: {
     icon: "/favicon.ico",
   },
@@ -19,11 +19,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark h-full">
-      <body className="min-h-full flex flex-col bg-[#0c0c0c] text-[#e5e5e0] font-sans antialiased selection:bg-[#ea0f32] selection:text-white">
+    <html lang="en" className="h-full">
+      <body className="min-h-full flex flex-col bg-[#b3b2ae] text-black antialiased selection:bg-[#ea0f32] selection:text-white">
         <MusicProvider>
           <Navbar />
-          <main className="flex-1 pb-28">{children}</main>
+          <main className="flex-1">{children}</main>
           <Footer />
           <GlobalAudioPlayer />
         </MusicProvider>

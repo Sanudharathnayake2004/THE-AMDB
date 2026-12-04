@@ -2,27 +2,41 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useMusic } from "@/context/MusicContext";
-import { RedScribble } from "@/components/BlimpDecorations";
-import { Search } from "lucide-react";
 import { Album } from "@/types/music";
+import { Search, X } from "lucide-react";
+
+const NAV_ITEMS = [
+  { label: "HOME", href: "/" },
+  { label: "ARCHIVE", href: "/top-albums" },
+  { label: "GENRES", href: "/genres" },
+  { label: "ARTISTS", href: "/artists" },
+  { label: "WATCHLIST", href: "/watchlist" },
+];
 
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const { watchlist } = useMusic();
 
+  const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Album[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [showDropdown, setShowDropdown] = useState(false);
-  const searchContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const searchPanelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (searchOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [searchOpen]);
 
   useEffect(() => {
     if (!query.trim()) {
       setSearchResults([]);
-      setShowDropdown(false);
       return;
     }
 
@@ -33,210 +47,206 @@ export default function Navbar() {
         if (res.ok) {
           const data = await res.json();
           setSearchResults(data.albums || []);
-          setShowDropdown(true);
         }
       } catch (err) {
-        console.error("Instant search error:", err);
+        console.error("Instant search failed:", err);
       } finally {
         setIsSearching(false);
       }
-    }, 250);
+    }, 240);
 
     return () => clearTimeout(timer);
   }, [query]);
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        searchContainerRef.current &&
-        !searchContainerRef.current.contains(event.target as Node)
-      ) {
-        setShowDropdown(false);
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setSearchOpen(false);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (query.trim()) {
-      setShowDropdown(false);
+      setSearchOpen(false);
       router.push(`/search?q=${encodeURIComponent(query.trim())}`);
     }
   };
 
-  const isHome = pathname === "/";
-  const isArchive = pathname === "/top-albums";
-  const isGenres = pathname.startsWith("/search?q=") || pathname === "/genres";
-  const isWatchlist = pathname === "/watchlist";
-
   return (
-    <header className="bg-[#121212] text-white select-none border-b border-[#222]">
-      {/* 1. Giant Brand Row (Exact copy of blimp.gr Image 1 & 2) */}
-      <div className="px-4 sm:px-8 pt-4 pb-2">
-        <div className="flex items-baseline justify-between leading-none">
-          {/* Left: THE + Tagline */}
-          <div className="flex items-baseline gap-4 sm:gap-6">
-            <Link
-              href="/"
-              className="text-[clamp(44px,14vw,140px)] font-black uppercase tracking-[-0.04em] text-white hover:text-white transition-none"
-            >
-              THE
-            </Link>
-
-            <span className="hidden sm:inline-block crops-h text-[11px] font-mono uppercase tracking-[0.25em] text-[#c1c1bd] mb-3">
-              s oo n o ver ba balu ma _
-            </span>
-          </div>
-
-          {/* Right: BLIMP (or AMDb) */}
-          <div className="flex items-baseline gap-2">
-            <Link
-              href="/"
-              className="text-[clamp(44px,14vw,140px)] font-black uppercase tracking-[-0.04em] text-white hover:text-white transition-none"
-            >
-              BLIMP
-            </Link>
-          </div>
-        </div>
-
-        {/* Mobile Tagline */}
-        <div className="sm:hidden text-center pb-2">
-          <span className="crops-h text-[9px] font-mono uppercase tracking-widest text-[#a0a09c]">
-            s oo n o ver ba balu ma _
-          </span>
-        </div>
-      </div>
-
-      {/* 2. Sub-Navigation Bar (Exact copy of blimp.gr Image 1 & 2) */}
-      <div className="px-4 sm:px-8 py-2.5 border-t border-[#1e1e1e] flex flex-col md:flex-row md:items-center justify-between gap-3 text-[11px] font-mono uppercase tracking-wider">
-        {/* Nav Links */}
-        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2">
+    <header className="w-full bg-[#121212] text-[#c1c1bd] select-none relative z-50">
+      {/* 1. Monumental Full-Width Masthead Row ("THE" ... "AMDB") */}
+      <div className="w-full px-3 sm:px-5 pt-1 sm:pt-2 pb-1 flex items-end justify-between overflow-hidden">
+        <div className="flex items-end gap-3 sm:gap-5">
           <Link
             href="/"
-            className={`flex items-center gap-1 hover:text-white transition ${
-              isHome ? "text-white font-bold" : "text-[#888884]"
-            }`}
+            className="display-black text-[#c1c1bd] hover:text-[#e9e9e6] transition-colors leading-[0.76] tracking-[-0.045em] block"
+            style={{ fontSize: "clamp(3.2rem, 11.2vw, 9.2rem)" }}
           >
-            {isHome && <RedScribble className="w-2.5 h-2 text-[#ea0f32]" />}
-            <span>Home</span>
+            THE
           </Link>
 
-          <Link
-            href="/top-albums"
-            className={`flex items-center gap-1 hover:text-white transition ${
-              isArchive ? "text-white font-bold" : "text-[#888884]"
-            }`}
-          >
-            {isArchive && <RedScribble className="w-2.5 h-2 text-[#ea0f32]" />}
-            <span>Archive</span>
-          </Link>
-
-          <Link
-            href="/search?q=Ambient"
-            className={`flex items-center gap-1 hover:text-white transition ${
-              isGenres ? "text-white font-bold" : "text-[#888884]"
-            }`}
-          >
-            <span>Genres</span>
-          </Link>
-
-          <Link
-            href="/artist/860"
-            className="flex items-center gap-1 text-[#888884] hover:text-white transition"
-          >
-            <span>Artists</span>
-          </Link>
-
-          <Link
-            href="/top-albums"
-            className="flex items-center gap-1 text-[#888884] hover:text-white transition"
-          >
-            <span>Labels</span>
-          </Link>
-
-          <Link
-            href="/top-albums"
-            className="flex items-center gap-1 text-[#888884] hover:text-white transition"
-          >
-            <span>Years</span>
-          </Link>
-
-          <Link
-            href="/watchlist"
-            className={`flex items-center gap-1 hover:text-white transition ${
-              isWatchlist ? "text-white font-bold" : "text-[#888884]"
-            }`}
-          >
-            {isWatchlist && <RedScribble className="w-2.5 h-2 text-[#ea0f32]" />}
-            <span>Watchlist</span>
-            {watchlist.length > 0 && (
-              <span className="text-[#ea0f32] font-bold">({watchlist.length})</span>
-            )}
-          </Link>
-        </nav>
-
-        {/* Right Info: Last Updated & Search Bar */}
-        <div className="flex items-center gap-4 text-[#888884]">
-          <div className="hidden sm:block">
-            LAST UPDATED: <span className="text-white">19/07/2026</span> //{" "}
-            <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-white">
-              IG
-            </a>{" "}
-            <a href="https://mixcloud.com" target="_blank" rel="noreferrer" className="hover:text-white">
-              MX
-            </a>
-          </div>
-
-          {/* Quick Search */}
-          <div ref={searchContainerRef} className="relative">
-            <form onSubmit={handleSearchSubmit} className="flex items-center border border-[#333] px-2 py-0.5 bg-[#181818]">
-              <input
-                type="text"
-                placeholder="search..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onFocus={() => {
-                  if (searchResults.length > 0) setShowDropdown(true);
-                }}
-                className="bg-transparent text-white text-[11px] font-mono focus:outline-none w-24 sm:w-28 placeholder-[#555]"
-              />
-              <button type="submit" aria-label="Search">
-                <Search className="w-3 h-3 text-[#777] hover:text-white" />
-              </button>
-            </form>
-
-            {/* Dropdown */}
-            {showDropdown && (
-              <div className="absolute top-full right-0 mt-1 w-64 bg-[#141414] border border-[#333] z-50 shadow-2xl font-mono text-[10px]">
-                {isSearching ? (
-                  <div className="p-2 text-[#777]">Searching...</div>
-                ) : searchResults.length > 0 ? (
-                  <div className="max-h-60 overflow-y-auto divide-y divide-[#222]">
-                    {searchResults.map((a) => (
-                      <Link
-                        key={a.id}
-                        href={`/album/${a.id}`}
-                        onClick={() => setShowDropdown(false)}
-                        className="flex items-center gap-2 p-2 hover:bg-[#202020]"
-                      >
-                        <img src={a.cover_small || a.cover} alt={a.title} className="w-6 h-6 object-cover" />
-                        <div className="min-w-0 flex-1 truncate">
-                          <div className="text-white font-bold truncate">{a.title}</div>
-                          <div className="text-[#666] truncate">{a.artist?.name}</div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="p-2 text-[#777]">No entries</div>
-                )}
-              </div>
-            )}
+          {/* Cropped Tagline matching blimp.gr's "S OO N O VER BA BALU MA" */}
+          <div className="hidden md:block mb-1.5 sm:mb-2.5">
+            <span className="crops-h crops-h--w font-mono text-[10px] lg:text-[11px] uppercase tracking-[0.18em] text-[#c1c1bd] whitespace-nowrap">
+              A LB U M &nbsp;D AT A B AS E
+            </span>
           </div>
         </div>
+
+        <Link
+          href="/"
+          className="display-black text-[#c1c1bd] hover:text-[#e9e9e6] transition-colors leading-[0.76] tracking-[-0.045em] block"
+          style={{ fontSize: "clamp(3.2rem, 11.2vw, 9.2rem)" }}
+        >
+          AMDB
+        </Link>
       </div>
+
+      {/* 2. Compact Monospace Navigation Strip */}
+      <div className="w-full px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-y-2 gap-x-4 font-mono text-[11px] uppercase tracking-[0.06em] text-[#c1c1bd]">
+        {/* Left Nav Links */}
+        <nav className="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-1">
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`inline-flex items-center transition-colors ${
+                  isActive
+                    ? "text-[#e9e9e6] underline underline-offset-4 decoration-[#ea0f32] decoration-2"
+                    : "text-[#c1c1bd] hover:text-[#e9e9e6]"
+                }`}
+              >
+                <span>
+                  {item.label}
+                  {item.href === "/watchlist" && watchlist.length > 0
+                    ? ` (${watchlist.length})`
+                    : ""}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right Telemetry + Search Toggle */}
+        <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.06em] text-[#c1c1bd] ml-auto">
+          <span className="hidden lg:inline text-[#a5a5a0]">
+            LAST UPDATED: <time dateTime="2026-12-04">04/12/2026</time>
+          </span>
+          <span className="hidden lg:inline text-[#666660]">//</span>
+          <button
+            type="button"
+            onClick={() => setSearchOpen((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+              searchOpen ? "text-[#ea0f32]" : "text-[#c1c1bd] hover:text-[#e9e9e6]"
+            }`}
+            aria-label="Toggle Search"
+          >
+            {searchOpen ? <X className="w-3 h-3" /> : <Search className="w-3 h-3" />}
+            <span>SEARCH</span>
+          </button>
+          <span className="text-[#666660]">//</span>
+          <Link href="/top-albums" className="hover:text-[#e9e9e6] transition-colors">
+            250
+          </Link>
+        </div>
+      </div>
+
+      {/* 3. Expandable Minimal Dark Search Drawer */}
+      {searchOpen && (
+        <div
+          ref={searchPanelRef}
+          className="w-full bg-[#121212] border-t border-[#262626] px-3 sm:px-5 py-4 font-mono"
+        >
+          <form onSubmit={handleSearchSubmit} className="max-w-3xl flex items-center gap-3">
+            <span className="text-[#ea0f32] text-xs font-bold">&gt;</span>
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="SEARCH ALBUMS, ARTISTS, GENRES..."
+              className="flex-1 bg-transparent text-[#e9e9e6] placeholder-[#6e6e68] text-xs sm:text-sm uppercase tracking-wider py-1 focus:outline-none border-b border-[#333] focus:border-[#c1c1bd]"
+            />
+            <button
+              type="submit"
+              className="text-[11px] uppercase tracking-wider px-3 py-1.5 border border-[#c1c1bd] text-[#c1c1bd] hover:bg-[#c1c1bd] hover:text-[#121212] transition-colors"
+            >
+              FIND
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(false)}
+              className="text-[11px] uppercase text-[#777] hover:text-[#e9e9e6] px-1"
+            >
+              ESC
+            </button>
+          </form>
+
+          {query.trim() && (
+            <div className="max-w-3xl mt-3">
+              {isSearching ? (
+                <div className="text-[11px] uppercase text-[#777] py-2">
+                  QUERYING PUBLIC ARCHIVE...
+                </div>
+              ) : searchResults.length > 0 ? (
+                <div className="divide-y divide-[#222] border-t border-[#222] mt-2">
+                  {searchResults.slice(0, 6).map((album) => (
+                    <Link
+                      key={album.id}
+                      href={`/album/${album.id}`}
+                      onClick={() => setSearchOpen(false)}
+                      className="flex items-center justify-between gap-4 py-2 hover:bg-[#1a1a1a] px-2 transition-colors group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={album.cover_small || album.cover}
+                          alt={album.title}
+                          className="w-8 h-8 object-cover flex-shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold uppercase text-[#e9e9e6] group-hover:text-[#ea0f32] truncate">
+                            {album.artist.name} – {album.title}
+                          </div>
+                          <div className="text-[10px] text-[#7c7c76] uppercase">
+                            {album.release_date?.slice(0, 4) || "LP"} //{" "}
+                            {album.genres?.data?.[0]?.name || "MUSIC"}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-[11px] text-[#c1c1bd] flex-shrink-0">
+                        ★ {album.imdbRating || 8.5}
+                      </span>
+                    </Link>
+                  ))}
+                  <Link
+                    href={`/search?q=${encodeURIComponent(query)}`}
+                    onClick={() => setSearchOpen(false)}
+                    className="block py-2 px-2 text-[11px] uppercase text-[#ea0f32] hover:underline"
+                  >
+                    VIEW ALL RESULTS FOR &ldquo;{query}&rdquo; &rarr;
+                  </Link>
+                </div>
+              ) : (
+                <div className="text-[11px] uppercase text-[#777] py-2">
+                  NO MATCHING RELEASES FOUND.
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </header>
   );
 }

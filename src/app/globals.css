@@ -2,54 +2,63 @@
 
 @layer base {
   :root {
-    --bg-concrete: #b3b2ae;
-    --text-dark: #121212;
-    --bg-header: #121212;
+    --blimp-black: #121212;
+    --blimp-concrete: #b3b2ae;
+    --blimp-bone: #c1c1bd;
+    --blimp-light: #e9e9e6;
     --blimp-red: #ea0f32;
-    --imdb-yellow: #f5c518;
+    --blimp-gold: #f5c518;
   }
 
+  html,
   body {
     background-color: #b3b2ae;
-    color: #121212;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    letter-spacing: -0.02em;
-    overflow-x: hidden;
+    color: #000000;
+    font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
 
-  /* Monospace typography matching blimp.gr */
-  code, pre, .font-mono {
-    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  code,
+  pre,
+  .font-mono {
+    font-family: ui-monospace, "SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", monospace;
   }
 
-  /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #b3b2ae;
+    background: #121212;
   }
   ::-webkit-scrollbar-thumb {
-    background: #8e8d89;
+    background: #444440;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #121212;
+    background: #ea0f32;
   }
 }
 
 /* =========================================================================
-   BLIMP.GR MECHANICAL PRINTER CROP MARKS (.crops-f / .crops-h)
-   Exact CSS from blimp.gr: 16px 1px black lines on concrete background
+   EXACT BLIMP.GR PRINTER'S CROP MARKS (.crops-f & .crops-h)
    ========================================================================= */
 
+@keyframes crop-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.25;
+  }
+}
+
+/* Full 4-corner black crop marks positioned outside card/image bounds */
 .crops-f {
   position: relative;
 }
 
-.crops-f:before {
+.crops-f::before {
   content: "";
   position: absolute;
   width: calc(100% + 12px);
@@ -59,102 +68,82 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
   background-image:
-    linear-gradient(#000000, #000000), linear-gradient(#000000, #000000),
-    linear-gradient(#000000, #000000), linear-gradient(#000000, #000000),
-    linear-gradient(#000000, #000000), linear-gradient(#000000, #000000),
-    linear-gradient(#000000, #000000), linear-gradient(#000000, #000000);
+    linear-gradient(#000, #000), linear-gradient(#000, #000),
+    linear-gradient(#000, #000), linear-gradient(#000, #000),
+    linear-gradient(#000, #000), linear-gradient(#000, #000),
+    linear-gradient(#000, #000), linear-gradient(#000, #000);
   background-repeat: no-repeat;
-  background-size: 16px 1px, 1px 16px, 16px 1px, 1px 16px, 16px 1px, 1px 16px, 16px 1px, 1px 16px;
-  background-position: 0 0, 0 0, 100% 0, 100% 0, 100% 100%, 100% 100%, 0 100%, 0 100%;
-  z-index: 10;
-  transition: all 0.2s ease;
+  background-size:
+    14px 1px, 1px 14px,
+    14px 1px, 1px 14px,
+    14px 1px, 1px 14px,
+    14px 1px, 1px 14px;
+  background-position:
+    0 0, 0 0,
+    100% 0, 100% 0,
+    100% 100%, 100% 100%,
+    0 100%, 0 100%;
+  z-index: 15;
 }
 
-/* White crop marks for dark sections (like Image 3 album info) */
-.crops-f-white:before {
-  content: "";
-  position: absolute;
-  width: calc(100% + 12px);
-  height: calc(100% + 12px);
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
+.crops-f--light::before {
   background-image:
     linear-gradient(#c1c1bd, #c1c1bd), linear-gradient(#c1c1bd, #c1c1bd),
     linear-gradient(#c1c1bd, #c1c1bd), linear-gradient(#c1c1bd, #c1c1bd),
     linear-gradient(#c1c1bd, #c1c1bd), linear-gradient(#c1c1bd, #c1c1bd),
     linear-gradient(#c1c1bd, #c1c1bd), linear-gradient(#c1c1bd, #c1c1bd);
-  background-repeat: no-repeat;
-  background-size: 16px 1px, 1px 16px, 16px 1px, 1px 16px, 16px 1px, 1px 16px, 16px 1px, 1px 16px;
-  background-position: 0 0, 0 0, 100% 0, 100% 0, 100% 100%, 100% 100%, 0 100%, 0 100%;
-  z-index: 10;
 }
 
-/* Horizontal tagline crop box (.crops-h in blimp.gr) */
+.post-card:hover .crops-f::before {
+  animation: crop-blink 0.14s linear 2;
+}
+
+/* Diagonal 2-corner crop marks for labels (top-left + bottom-right) */
 .crops-h {
   display: inline-block;
   position: relative;
-  padding: 2px 8px;
+  padding: 2px 6px;
 }
 
-.crops-h:before {
+.crops-h::before {
   content: "";
   position: absolute;
-  width: calc(100% + 6px);
+  width: calc(100% + 10px);
   height: calc(100% + 6px);
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
   background-image:
-    linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff),
-    linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff);
+    linear-gradient(#000, #000), linear-gradient(#000, #000),
+    linear-gradient(#000, #000), linear-gradient(#000, #000);
   background-repeat: no-repeat;
-  background-size: 10px 1px, 1px 10px, 10px 1px, 1px 10px;
+  background-size: 12px 1px, 1px 10px, 12px 1px, 1px 10px;
   background-position: 0 0, 0 0, 100% 100%, 100% 100%;
 }
 
-/* White bracketed crop mark label for metadata (Image 3: ┌artist + title┐) */
-.crops-bracket {
-  display: inline-block;
-  position: relative;
-  padding: 0 4px;
-}
-
-.crops-bracket:before {
-  content: "";
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
-  pointer-events: none;
+.crops-h--w::before {
   background-image:
-    linear-gradient(#888888, #888888), linear-gradient(#888888, #888888),
-    linear-gradient(#888888, #888888), linear-gradient(#888888, #888888);
-  background-repeat: no-repeat;
-  background-size: 6px 1px, 1px 6px, 6px 1px, 1px 6px;
-  background-position: 0 0, 0 0, 100% 0, 100% 0;
+    linear-gradient(#c1c1bd, #c1c1bd), linear-gradient(#c1c1bd, #c1c1bd),
+    linear-gradient(#c1c1bd, #c1c1bd), linear-gradient(#c1c1bd, #c1c1bd);
 }
 
-/* Ribbon Bookmark */
-.watchlist-ribbon {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 24px;
-  height: 32px;
-  background-color: rgba(18, 18, 18, 0.9);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 20;
+/* Smooth blimp.gr card color inversion on hover */
+.post-card__inner {
+  background-color: #c1c1bd;
+  color: #000000;
+  transition: background-color 0.25s cubic-bezier(0, 0.5, 0.5, 1), color 0.25s cubic-bezier(0, 0.5, 0.5, 1);
 }
 
-.watchlist-ribbon.active {
-  background-color: #ea0f32;
-  color: #fff;
+.post-card:hover .post-card__inner {
+  background-color: #121212;
+  color: #e9e9e6;
+}
+
+/* Ultra-bold display font utility matching Helvetica Now Display Black */
+.display-black {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
 }

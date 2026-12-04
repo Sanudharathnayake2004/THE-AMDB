@@ -4,17 +4,30 @@ import React from "react";
 import Link from "next/link";
 import { Album } from "@/types/music";
 import { useMusic } from "@/context/MusicContext";
-import { RedScribble } from "@/components/BlimpDecorations";
-import { Play } from "lucide-react";
 
 interface AlbumCardProps {
   album: Album;
-  rank?: number;
   featured?: boolean;
+  rank?: number;
+  badgeText?: string;
 }
 
-export default function AlbumCard({ album, rank, featured = false }: AlbumCardProps) {
-  const { playTrack } = useMusic();
+export default function AlbumCard({
+  album,
+  featured = false,
+  rank,
+  badgeText,
+}: AlbumCardProps) {
+  const {
+    toggleWatchlist,
+    isInWatchlist,
+    getUserRating,
+    openRatingModal,
+    playTrack,
+  } = useMusic();
+
+  const isBookmarked = isInWatchlist(album.id);
+  const userRating = getUserRating(album.id);
 
   const handlePreview = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -34,82 +47,126 @@ export default function AlbumCard({ album, rank, featured = false }: AlbumCardPr
     playTrack(track, album);
   };
 
-  const genreName =
-    album.genres?.data?.map((g) => g.name).join(", ") ||
-    "Ambient / Modern Classical, Indie / Punk";
+  const handleWatchlistClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleWatchlist(album);
+  };
 
-  const labelName = album.label || "Independent";
+  const handleRateClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openRatingModal(album);
+  };
+
+  const genreLabel =
+    album.genres?.data?.map((g) => g.name).join(" / ") || "MUSIC / ALBUM";
+  const topMeta = album.label || album.release_date?.slice(0, 4) || "";
+  const displayTitle = featured
+    ? album.title
+    : `${album.artist.name} – ${album.title}`;
 
   return (
-    <article
-      className={`crops-f group relative bg-[#b3b2ae] p-4 sm:p-5 flex flex-col justify-between select-none ${
-        featured ? "min-h-[460px] sm:min-h-[540px]" : "min-h-[300px] sm:min-h-[340px]"
-      }`}
-    >
-      {/* 1. Header Area: Label & Headline (Exact blimp.gr post-card) */}
-      <div>
-        {/* Top Meta Line: Label (Left) and LATEST (Right if featured) */}
-        <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-[#121212] mb-2">
-          <span className="truncate max-w-[180px] font-medium">
-            {labelName}
-          </span>
+    <article className="post-card relative h-full group">
+      <div
+        className={`post-card__inner crops-f relative flex flex-col justify-between h-full p-3 sm:p-3.5 ${
+          featured ? "min-h-[420px] lg:min-h-[640px]" : "min-h-[290px] sm:min-h-[315px]"
+        }`}
+      >
+        {/* Full-card Link Layer */}
+        <Link
+          href={`/album/${album.id}`}
+          className="absolute inset-0 z-10"
+          aria-label={`${album.artist.name} – ${album.title}`}
+        />
 
-          {featured && (
-            <div className="flex items-center gap-1 text-[11px] font-mono uppercase font-bold text-[#121212]">
-              <RedScribble className="w-2.5 h-2 text-[#ea0f32]" />
-              <span>Latest</span>
+        {/* Top Header */}
+        <header className="relative z-20 pointer-events-none pr-16">
+          {/* Top-right Badge (e.g. LATEST on featured card) */}
+          {(badgeText || featured) && (
+            <div className="absolute top-0 right-0 flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.06em] text-[#ea0f32] font-bold">
+              <span>{badgeText || "LATEST"}</span>
             </div>
           )}
-        </div>
 
-        {/* Big Bold Headline Title (Exact Helvetica Now Display Black in blimp.gr) */}
-        <Link href={`/album/${album.id}`} className="block">
+          {/* Label / Rank line */}
+          <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.05em] opacity-80 min-h-[16px] mb-1 truncate">
+            {rank !== undefined ? `#${rank < 10 ? `0${rank}` : rank} // ` : ""}
+            {featured ? album.artist.name : topMeta}
+          </div>
+
+          {/* Bold Uppercase Title */}
           <h2
-            className={`font-black uppercase tracking-[-0.03em] text-[#121212] leading-[0.98] transition-opacity hover:opacity-75 ${
+            className={`display-black leading-[0.94] break-words ${
               featured
-                ? "text-3xl sm:text-5xl md:text-6xl"
-                : "text-lg sm:text-xl md:text-2xl"
+                ? "text-3xl sm:text-5xl xl:text-[3.25rem] max-w-[85%]"
+                : "text-lg sm:text-[21px] line-clamp-3"
             }`}
           >
-            {album.artist?.name ? `${album.artist.name} – ${album.title}` : album.title}
+            {displayTitle}
           </h2>
-        </Link>
-      </div>
+        </header>
 
-      {/* 2. Footer Area: Genre (Left) & Album Artwork (Right) */}
-      <div className="flex items-end justify-between gap-4 mt-6">
-        {/* Genre description in monospace */}
-        <div className="text-[10px] sm:text-[11px] font-mono uppercase text-[#121212] tracking-wider max-w-[60%] leading-relaxed">
-          <span>{genreName}</span>
-          {album.imdbRating && (
-            <div className="mt-1 text-[10px] text-[#555] font-bold">
-              ★ {album.imdbRating} / 10
+        {/* Bottom Footer: Left Monospace Meta + Right Flush Square Cover */}
+        <footer className="relative z-20 flex items-end justify-between gap-3 mt-6 pointer-events-none">
+          {/* Left Meta & Interactive Micro-Actions */}
+          <div className="flex flex-col justify-end min-w-0 flex-1 space-y-2">
+            {/* Interactive Quick Bar (subtle, pure monospace) */}
+            <div className="pointer-events-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.05em] opacity-75 group-hover:opacity-100 transition-opacity">
+              <button
+                type="button"
+                onClick={handlePreview}
+                className="hover:text-[#ea0f32] underline-offset-2 hover:underline cursor-pointer"
+                title="Play 30s Preview"
+              >
+                ▶ PLAY
+              </button>
+              <button
+                type="button"
+                onClick={handleRateClick}
+                className="hover:text-[#ea0f32] underline-offset-2 hover:underline cursor-pointer"
+                title="Rate 1–10"
+              >
+                {userRating ? `★ ${userRating}/10` : "★ RATE"}
+              </button>
+              <button
+                type="button"
+                onClick={handleWatchlistClick}
+                className={`hover:text-[#ea0f32] underline-offset-2 hover:underline cursor-pointer ${
+                  isBookmarked ? "text-[#ea0f32] font-bold" : ""
+                }`}
+                title="Toggle Watchlist"
+              >
+                {isBookmarked ? "✓ WL" : "+ WL"}
+              </button>
             </div>
-          )}
-        </div>
 
-        {/* Inset Album Cover Artwork with its own crop marks (Image 1 style) */}
-        <div
-          onClick={handlePreview}
-          className={`crops-f relative aspect-square flex-shrink-0 cursor-pointer overflow-hidden group/img ${
-            featured
-              ? "w-44 sm:w-64 md:w-80"
-              : "w-24 sm:w-28 md:w-32"
-          }`}
-          title="Click to preview track"
-        >
-          <img
-            src={album.cover_big || album.cover_medium || album.cover}
-            alt={album.title}
-            className="w-full h-full object-cover filter grayscale contrast-125 transition-transform duration-300 group-hover/img:scale-105"
-            loading="lazy"
-          />
-
-          {/* Hover Play Overlay */}
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
-            <Play className="w-5 h-5 text-white fill-current" />
+            {/* IMDb Rating + Genre */}
+            <div className="font-mono text-[10px] sm:text-[11px] uppercase leading-[1.35] tracking-[0.04em]">
+              <div className="font-bold mb-0.5">
+                AMDB {album.imdbRating || 8.6}/10
+                {album.release_date ? ` · ${album.release_date.slice(0, 4)}` : ""}
+              </div>
+              <div className="opacity-80 line-clamp-2">{genreLabel}</div>
+            </div>
           </div>
-        </div>
+
+          {/* Right Album Artwork (Flush, sharp 0px corners) */}
+          <div
+            className={`flex-shrink-0 overflow-hidden bg-[#121212] ${
+              featured
+                ? "w-[55%] max-w-[340px] aspect-square"
+                : "w-[48%] max-w-[175px] aspect-square"
+            }`}
+          >
+            <img
+              src={album.cover_big || album.cover_medium || album.cover}
+              alt={album.title}
+              className="w-full h-full object-cover block"
+              loading={featured ? "eager" : "lazy"}
+            />
+          </div>
+        </footer>
       </div>
     </article>
   );

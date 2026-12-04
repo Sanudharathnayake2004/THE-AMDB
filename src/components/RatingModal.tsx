@@ -2,20 +2,18 @@
 
 import React, { useState } from "react";
 import { useMusic } from "@/context/MusicContext";
-import { RedScribble } from "@/components/BlimpDecorations";
-import { Star, X, Check } from "lucide-react";
 
 const RATING_LABELS: Record<number, string> = {
-  1: "Appalling // 01",
-  2: "Unbearable // 02",
-  3: "Subpar // 03",
-  4: "Flawed // 04",
-  5: "Average // 05",
-  6: "Decent // 06",
-  7: "Commendable // 07",
-  8: "Excellent // 08",
-  9: "Outstanding // 09",
-  10: "Masterpiece // 10",
+  1: "01 // APPALLING",
+  2: "02 // UNBEARABLE",
+  3: "03 // SUBPAR",
+  4: "04 // FLAWED",
+  5: "05 // AVERAGE",
+  6: "06 // DECENT",
+  7: "07 // GOOD",
+  8: "08 // VERY GOOD",
+  9: "09 // GREAT",
+  10: "10 // MASTERPIECE",
 };
 
 export default function RatingModal() {
@@ -38,93 +36,77 @@ export default function RatingModal() {
     rateAlbum(ratingTargetAlbum.id, r);
     setTimeout(() => {
       closeRatingModal();
-    }, 200);
+    }, 180);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 animate-in fade-in duration-150 font-mono">
-      <div className="relative w-full max-w-md bg-[#111111] border-2 border-[#ea0f32] p-6 shadow-2xl text-center">
-        {/* Dismiss Button */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 font-mono">
+      <div className="crops-f crops-f--light relative w-full max-w-md bg-[#121212] text-[#c1c1bd] p-6 sm:p-8 text-center">
         <button
+          type="button"
           onClick={closeRatingModal}
-          className="absolute top-4 right-4 p-1 text-[#888] hover:text-white transition"
-          aria-label="Close"
+          className="absolute top-4 right-4 text-[11px] uppercase text-[#777] hover:text-[#e9e9e6] cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          [ ESC ]
         </button>
 
-        {/* Header Spec */}
-        <div className="flex items-center justify-center gap-1.5 text-xs uppercase tracking-wider text-[#ea0f32] font-bold mb-2">
-          <RedScribble />
-          <span>REGISTER USER RATING // TELEMETRY</span>
+        <div className="flex items-center justify-center gap-2 text-[11px] uppercase tracking-[0.08em] text-[#ea0f32] mb-4">
+          <span>RATE RELEASE</span>
         </div>
 
-        <h3 className="text-xl font-black uppercase text-white font-sans line-clamp-1">
+        <h3 className="display-black text-2xl text-[#e9e9e6] leading-tight mb-1">
           {ratingTargetAlbum.title}
         </h3>
-        <p className="text-xs text-[#888] mb-6">
-          ARTIST: {ratingTargetAlbum.artist?.name}
+        <p className="text-[11px] uppercase text-[#888882] mb-6">
+          {ratingTargetAlbum.artist?.name}
         </p>
 
-        {/* 10 Stars Row */}
-        <div className="flex justify-center items-center gap-1.5 mb-4">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((star) => {
-            const isFilled = star <= activeRating;
+        {/* 1–10 Numeric Star Grid */}
+        <div className="grid grid-cols-10 gap-1 mb-5">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
+            const isFilled = num <= activeRating;
             return (
               <button
-                key={star}
+                key={num}
                 type="button"
-                onMouseEnter={() => setHoverRating(star)}
+                onMouseEnter={() => setHoverRating(num)}
                 onMouseLeave={() => setHoverRating(null)}
-                onClick={() => handleSelect(star)}
-                className="p-1 transition transform hover:scale-125 focus:outline-none"
-                title={`${star}/10`}
+                onClick={() => handleSelect(num)}
+                className={`py-2 text-xs font-bold border transition-colors cursor-pointer ${
+                  isFilled
+                    ? "bg-[#ea0f32] border-[#ea0f32] text-white"
+                    : "bg-[#1a1a18] border-[#2e2e2a] text-[#888] hover:border-[#c1c1bd] hover:text-white"
+                }`}
               >
-                <Star
-                  className={`w-6 h-6 transition-colors ${
-                    isFilled
-                      ? "text-[#ea0f32] fill-[#ea0f32]"
-                      : "text-[#333] hover:text-[#777]"
-                  }`}
-                />
+                {num}
               </button>
             );
           })}
         </div>
 
-        {/* Score Readout */}
-        <div className="min-h-[44px] flex flex-col items-center justify-center border-y border-[#222] py-2 mb-6">
+        <div className="min-h-[36px] text-xs uppercase tracking-[0.08em] text-[#e9e9e6] mb-6">
           {activeRating > 0 ? (
-            <>
-              <span className="text-2xl font-black text-white">
-                {activeRating} <span className="text-xs text-[#777]">/ 10</span>
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#ea0f32]">
-                {RATING_LABELS[activeRating]}
-              </span>
-            </>
+            <span>★ {RATING_LABELS[activeRating]}</span>
           ) : (
-            <span className="text-xs text-[#777] uppercase">
-              [ HOVER OR CLICK 1 TO 10 STARS ]
-            </span>
+            <span className="text-[#777]">SELECT SCORE FROM 1 TO 10</span>
           )}
         </div>
 
-        {/* Actions */}
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={closeRatingModal}
-            className="flex-1 bg-[#1a1a1a] hover:bg-[#252525] py-2.5 text-xs uppercase font-bold text-[#aaa] transition border border-[#333]"
+            className="flex-1 py-2.5 border border-[#333] text-[11px] uppercase text-[#999] hover:text-white cursor-pointer"
           >
-            Cancel
+            CANCEL
           </button>
           <button
+            type="button"
             disabled={activeRating === 0}
             onClick={() => handleSelect(activeRating)}
-            className="flex-1 bg-[#ea0f32] hover:bg-[#ff1a35] py-2.5 text-xs uppercase font-black text-white disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-1.5"
+            className="flex-1 py-2.5 bg-[#ea0f32] hover:bg-[#ff1c3f] text-white text-[11px] font-bold uppercase disabled:opacity-40 cursor-pointer"
           >
-            <Check className="w-4 h-4" />
-            <span>Commit Rating</span>
+            SAVE RATING
           </button>
         </div>
       </div>

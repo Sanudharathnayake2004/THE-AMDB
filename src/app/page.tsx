@@ -1,7 +1,9 @@
 import React from "react";
 import AlbumCard from "@/components/AlbumCard";
+import RatingModal from "@/components/RatingModal";
 import { getTopRatedAlbums, getTrendingAlbums } from "@/lib/api";
 import { CURATED_ALBUMS } from "@/lib/curatedAlbums";
+import { Album } from "@/types/music";
 
 export const revalidate = 3600;
 
@@ -11,37 +13,49 @@ export default async function HomePage() {
     getTopRatedAlbums(),
   ]);
 
-  // Combine curated and live albums
-  const allAlbums = [...CURATED_ALBUMS, ...trending, ...topRated];
-  const uniqueAlbums = Array.from(
-    new Map(allAlbums.map((a) => [String(a.id), a])).values()
-  );
+  // Combine curated classics + topRated + trending without duplicates
+  const seen = new Set<string>();
+  const feed: Album[] = [];
 
-  const featuredAlbum = uniqueAlbums[0];
-  const gridAlbums = uniqueAlbums.slice(1, 13);
+  for (const list of [CURATED_ALBUMS, topRated, trending]) {
+    for (const alb of list) {
+      const key = String(alb.id);
+      if (!seen.has(key)) {
+        seen.add(key);
+        feed.push(alb);
+      }
+    }
+  }
 
   return (
-    <div className="bg-[#b3b2ae] min-h-screen px-4 sm:px-8 py-6">
-      {/* Homepage Grid (Exact replica of Image 1) */}
-      <section className="max-w-[1600px] mx-auto">
-        <h2 className="sr-only">Latest Albums</h2>
+    <div className="w-full bg-[#b3b2ae] min-h-screen px-4 sm:px-6 py-8 sm:py-10 pb-24">
+      <h1 className="sr-only">THE AMDB — Latest &amp; Top Rated Music Albums</h1>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {/* Featured Large Card (Left Column) */}
-          {featuredAlbum && (
-            <div className="md:row-span-2">
-              <AlbumCard album={featuredAlbum} featured={true} />
-            </div>
-          )}
-
-          {/* Grid Cards (Right Columns) */}
-          {gridAlbums.map((album, idx) => (
-            <div key={album.id}>
-              <AlbumCard album={album} rank={idx + 2} />
-            </div>
-          ))}
-        </div>
+      {/* Exact blimp.gr 4-column asymmetric proof-sheet grid:
+          Item #1 spans 2 columns x 2 rows on desktop, items #2-#5 sit in a 2x2 grid on the right,
+          and remaining items continue in 4-column proof-sheet rows below. */}
+      <section aria-label="Album Proof Sheet">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 auto-rows-fr">
+          {feed.slice(0, 17).map((album, idx) => {
+            const isHero = idx === 0;
+            return (
+              <li
+                key={album.id}
+                className={isHero ? "sm:col-span-2 lg:col-span-2 lg:row-span-2" : ""}
+              >
+                <AlbumCard
+                  album={album}
+                  featured={isHero}
+                  badgeText={isHero ? "LATEST" : undefined}
+                />
+              </li>
+            );
+          })}
+        </ul>
       </section>
+
+      {/* Global Rating Modal */}
+      <RatingModal />
     </div>
   );
 }
