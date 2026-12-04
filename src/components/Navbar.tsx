@@ -91,10 +91,10 @@ export default function Navbar() {
             THE
           </Link>
 
-          {/* Cropped Tagline matching blimp.gr's "S OO N O VER BA BALU MA" */}
+          {/* Cropped Tagline */}
           <div className="hidden md:block mb-1.5 sm:mb-2.5">
-            <span className="crops-h crops-h--w font-mono text-[10px] lg:text-[11px] uppercase tracking-[0.18em] text-[#c1c1bd] whitespace-nowrap">
-              A LB U M &nbsp;D AT A B AS E
+            <span className="crops-h crops-h--w font-mono text-[10px] lg:text-[11px] uppercase tracking-[0.22em] px-2 py-0.5 text-[#c1c1bd] whitespace-nowrap">
+              ALBUM DATABASE
             </span>
           </div>
         </div>
