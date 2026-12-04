@@ -1,7 +1,12 @@
 import React from "react";
 import Link from "next/link";
+import LastUpdatedDate, { type DateInfo } from "@/components/LastUpdatedDate";
 
-export default function Footer() {
+interface FooterProps {
+  lastUpdated?: DateInfo;
+}
+
+export default function Footer({ lastUpdated }: FooterProps) {
   return (
     <footer className="w-full bg-[#121212] text-[#c1c1bd] font-mono text-[11px] uppercase tracking-[0.06em] px-4 sm:px-6 py-10 border-t border-[#222]">
       <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-8">
@@ -36,7 +41,9 @@ export default function Footer() {
         </div>
 
         <div className="text-[#777770] md:text-right">
-          <div>LAST UPDATED: 04/12/2026</div>
+          <div>
+            LAST UPDATED: <LastUpdatedDate initialDate={lastUpdated} />
+          </div>
           <div>PUBLIC API TELEMETRY // 33⅓ RPM</div>
         </div>
       </div>

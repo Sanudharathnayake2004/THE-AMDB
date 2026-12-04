@@ -6,6 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useMusic } from "@/context/MusicContext";
 import { Album, Artist } from "@/types/music";
 import { Search, X } from "lucide-react";
+import LastUpdatedDate, { type DateInfo } from "@/components/LastUpdatedDate";
 
 const NAV_ITEMS = [
   { label: "HOME", href: "/" },
@@ -16,7 +17,11 @@ const NAV_ITEMS = [
   { label: "SAVED", href: "/saved" },
 ];
 
-export default function Navbar() {
+interface NavbarProps {
+  lastUpdated?: DateInfo;
+}
+
+export default function Navbar({ lastUpdated }: NavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { watchlist, userRatings } = useMusic();
@@ -150,7 +155,7 @@ export default function Navbar() {
         {/* Right Telemetry + Prominent Search Button */}
         <div className="flex items-center gap-4 text-[11px] font-mono uppercase tracking-[0.06em] text-[#c1c1bd] ml-auto">
           <span className="hidden lg:inline text-[#a5a5a0]">
-            LAST UPDATED: <time dateTime="2026-12-04">04/12/2026</time>
+            LAST UPDATED: <LastUpdatedDate initialDate={lastUpdated} />
           </span>
           <button
             type="button"
