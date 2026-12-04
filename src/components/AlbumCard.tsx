@@ -10,6 +10,7 @@ interface AlbumCardProps {
   featured?: boolean;
   rank?: number;
   badgeText?: string;
+  hideArtistPrefix?: boolean;
 }
 
 export default function AlbumCard({
@@ -17,6 +18,7 @@ export default function AlbumCard({
   featured = false,
   rank,
   badgeText,
+  hideArtistPrefix = false,
 }: AlbumCardProps) {
   const {
     toggleWatchlist,
@@ -63,9 +65,10 @@ export default function AlbumCard({
     album.genres?.data?.map((g) => g.name).join(" / ") || "MUSIC / ALBUM";
   const topMeta =
     album.label || album.release_date?.slice(0, 4) || album.record_type || "ALBUM";
-  const displayTitle = featured
-    ? album.title
-    : `${album.artist.name} – ${album.title}`;
+  const displayTitle =
+    featured || hideArtistPrefix || !album.artist?.name || album.artist.name === "Unknown Artist"
+      ? album.title
+      : `${album.artist.name} – ${album.title}`;
 
   return (
     <article className="post-card relative h-full group">

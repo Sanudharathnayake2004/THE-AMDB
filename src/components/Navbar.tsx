@@ -147,27 +147,28 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Right Telemetry + Search Toggle */}
-        <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.06em] text-[#c1c1bd] ml-auto">
+        {/* Right Telemetry + Prominent Search Button */}
+        <div className="flex items-center gap-4 text-[11px] font-mono uppercase tracking-[0.06em] text-[#c1c1bd] ml-auto">
           <span className="hidden lg:inline text-[#a5a5a0]">
             LAST UPDATED: <time dateTime="2026-12-04">04/12/2026</time>
           </span>
-          <span className="hidden lg:inline text-[#666660]">//</span>
           <button
             type="button"
             onClick={() => setSearchOpen((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-              searchOpen ? "text-[#ea0f32]" : "text-[#c1c1bd] hover:text-[#e9e9e6]"
+            className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold tracking-[0.08em] border transition-colors cursor-pointer ${
+              searchOpen
+                ? "bg-[#ea0f32] border-[#ea0f32] text-white"
+                : "bg-[#1c1c1a] border-[#55554f] text-[#e9e9e6] hover:bg-[#e9e9e6] hover:text-[#121212] hover:border-[#e9e9e6]"
             }`}
             aria-label="Toggle Search"
           >
-            {searchOpen ? <X className="w-3 h-3" /> : <Search className="w-3 h-3" />}
+            {searchOpen ? (
+              <X className="w-3.5 h-3.5" />
+            ) : (
+              <Search className="w-3.5 h-3.5" />
+            )}
             <span>SEARCH</span>
           </button>
-          <span className="text-[#666660]">//</span>
-          <Link href="/top-albums" className="hover:text-[#e9e9e6] transition-colors">
-            250
-          </Link>
         </div>
       </div>
 

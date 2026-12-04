@@ -1,7 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { getArtistDetails } from "@/lib/api";
-import PaginatedAlbumGrid from "@/components/PaginatedAlbumGrid";
+import ArtistDiscographyClient from "@/components/ArtistDiscographyClient";
 import RatingModal from "@/components/RatingModal";
 import type { Metadata } from "next";
 
@@ -94,20 +94,8 @@ export default async function ArtistPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* Concrete Grey Discography Grid */}
-      <section className="w-full bg-[#b3b2ae] text-black px-4 sm:px-6 py-12 pb-24">
-        <h2 className="display-black text-black text-2xl sm:text-4xl mb-10">
-          DISCOGRAPHY: {artistName}
-        </h2>
-
-        {albums.length > 0 ? (
-          <PaginatedAlbumGrid albums={albums} pageSize={10} />
-        ) : (
-          <div className="font-mono text-xs uppercase text-black/70">
-            NO RELEASES CATALOGED FOR THIS ARTIST.
-          </div>
-        )}
-      </section>
+      {/* Concrete Grey Discography Grid (Sorted by Popularity by Default + Sort Button) */}
+      <ArtistDiscographyClient artistName={artistName} albums={albums} />
 
       <RatingModal />
     </div>

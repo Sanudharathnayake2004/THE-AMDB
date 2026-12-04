@@ -9,12 +9,14 @@ interface PaginatedAlbumGridProps {
   albums: Album[];
   pageSize?: number;
   showRank?: boolean;
+  hideArtistPrefix?: boolean;
 }
 
 export default function PaginatedAlbumGrid({
   albums,
   pageSize = 10,
   showRank = false,
+  hideArtistPrefix = false,
 }: PaginatedAlbumGridProps) {
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -31,6 +33,7 @@ export default function PaginatedAlbumGrid({
             key={album.id}
             album={album}
             rank={showRank ? startIndex + idx + 1 : undefined}
+            hideArtistPrefix={hideArtistPrefix}
           />
         ))}
       </div>

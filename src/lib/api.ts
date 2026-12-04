@@ -374,7 +374,7 @@ export async function getArtistDetails(artistId: string | number): Promise<{
   try {
     const [artistRes, albumsRes] = await Promise.all([
       fetch(`${DEEZER_BASE_URL}/artist/${artistId}`),
-      fetch(`${DEEZER_BASE_URL}/artist/${artistId}/albums?limit=50`),
+      fetch(`${DEEZER_BASE_URL}/artist/${artistId}/albums?limit=100`),
     ]);
 
     let artistData = null;
@@ -385,9 +385,29 @@ export async function getArtistDetails(artistId: string | number): Promise<{
     }
     if (albumsRes.ok) {
       const albJson = await albumsRes.json();
+      const artistFallback = artistData
+        ? {
+            id: artistData.id,
+            name: artistData.name,
+            picture: artistData.picture,
+            picture_medium: artistData.picture_medium,
+            picture_big: artistData.picture_big,
+            picture_xl: artistData.picture_xl,
+          }
+        : undefined;
+
       albumsData = (albJson.data || [])
         .filter((a: any) => a && a.id && a.md5_image)
-        .map((a: any, i: number) => formatDeezerAlbum(a, i + 1));
+        .map((a: any, i: number) =>
+          formatDeezerAlbum(
+            {
+              ...a,
+              artist: a.artist || artistFallback,
+            },
+            i + 1
+          )
+        )
+        .sort((a: Album, b: Album) => (b.fans || 0) - (a.fans || 0));
     }
 
     return { artist: artistData, albums: albumsData };
