@@ -6,6 +6,7 @@ import { Album, Track, Review } from "@/types/music";
 import { useMusic } from "@/context/MusicContext";
 import RatingModal from "@/components/RatingModal";
 import AlbumCard from "@/components/AlbumCard";
+import StreamingLinksBar from "@/components/StreamingLinksBar";
 import { BlimpArrow } from "@/components/BlimpDecorations";
 
 interface AlbumDetailClientProps {
@@ -66,12 +67,16 @@ export default function AlbumDetailClient({
     e.preventDefault();
     if (!reviewTitle.trim() || !reviewContent.trim()) return;
 
-    addUserReview(album.id, {
-      author: reviewAuthor.trim() || "ANONYMOUS",
-      rating: reviewRating,
-      title: reviewTitle.trim(),
-      content: reviewContent.trim(),
-    });
+    addUserReview(
+      album.id,
+      {
+        author: reviewAuthor.trim() || "ANONYMOUS",
+        rating: reviewRating,
+        title: reviewTitle.trim(),
+        content: reviewContent.trim(),
+      },
+      album
+    );
 
     setReviewTitle("");
     setReviewContent("");
@@ -201,7 +206,7 @@ export default function AlbumDetailClient({
           </div>
 
           {/* Minimal IMDb Interactive Action Controls */}
-          <div className="flex flex-wrap items-center gap-3 mb-20 pb-10 border-b border-[#242424]">
+          <div className="flex flex-wrap items-center gap-3 mb-12 pb-10 border-b border-[#242424]">
             <button
               type="button"
               onClick={handlePlayFirstTrack}
@@ -242,6 +247,9 @@ export default function AlbumDetailClient({
               {copiedLink ? "LINK COPIED" : "SHARE"}
             </button>
           </div>
+
+          {/* Listen Full Album on Spotify / Apple Music / Deezer */}
+          <StreamingLinksBar album={album} />
 
           {/* Tracklist Cue Sheet */}
           <div className="mb-20">

@@ -27,6 +27,9 @@ export default function Footer() {
           <Link href="/artists" className="hover:text-[#e9e9e6] transition-colors">
             ARTISTS
           </Link>
+          <Link href="/rated" className="hover:text-[#e9e9e6] transition-colors">
+            RATED
+          </Link>
           <Link href="/saved" className="hover:text-[#e9e9e6] transition-colors">
             SAVED
           </Link>

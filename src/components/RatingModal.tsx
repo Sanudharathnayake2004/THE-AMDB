@@ -22,6 +22,7 @@ export default function RatingModal() {
     ratingTargetAlbum,
     closeRatingModal,
     rateAlbum,
+    removeRating,
     getUserRating,
   } = useMusic();
 
@@ -33,10 +34,15 @@ export default function RatingModal() {
   const activeRating = hoverRating !== null ? hoverRating : currentRating;
 
   const handleSelect = (r: number) => {
-    rateAlbum(ratingTargetAlbum.id, r);
+    rateAlbum(ratingTargetAlbum.id, r, ratingTargetAlbum);
     setTimeout(() => {
       closeRatingModal();
     }, 180);
+  };
+
+  const handleClear = () => {
+    removeRating(ratingTargetAlbum.id);
+    closeRatingModal();
   };
 
   return (
@@ -93,13 +99,23 @@ export default function RatingModal() {
         </div>
 
         <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={closeRatingModal}
-            className="flex-1 py-2.5 border border-[#333] text-[11px] uppercase text-[#999] hover:text-white cursor-pointer"
-          >
-            CANCEL
-          </button>
+          {currentRating > 0 ? (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="flex-1 py-2.5 border border-[#333] text-[11px] uppercase text-[#999] hover:text-[#ea0f32] hover:border-[#ea0f32] cursor-pointer"
+            >
+              REMOVE
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={closeRatingModal}
+              className="flex-1 py-2.5 border border-[#333] text-[11px] uppercase text-[#999] hover:text-white cursor-pointer"
+            >
+              CANCEL
+            </button>
+          )}
           <button
             type="button"
             disabled={activeRating === 0}

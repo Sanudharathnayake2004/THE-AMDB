@@ -12,13 +12,15 @@ const NAV_ITEMS = [
   { label: "ARCHIVE", href: "/top-albums" },
   { label: "GENRES", href: "/genres" },
   { label: "ARTISTS", href: "/artists" },
+  { label: "RATED", href: "/rated" },
   { label: "SAVED", href: "/saved" },
 ];
 
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
-  const { watchlist } = useMusic();
+  const { watchlist, userRatings } = useMusic();
+  const ratedCount = Object.keys(userRatings).length;
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -135,6 +137,9 @@ export default function Navbar() {
                   {item.label}
                   {item.href === "/saved" && watchlist.length > 0
                     ? ` (${watchlist.length})`
+                    : ""}
+                  {item.href === "/rated" && ratedCount > 0
+                    ? ` (${ratedCount})`
                     : ""}
                 </span>
               </Link>
