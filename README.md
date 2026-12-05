@@ -2,6 +2,8 @@
 
 An IMDb-inspired music album archive, rating catalog, and proof-sheet index built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, and **Tailwind CSS v4**, powered by the **Deezer Public API** and **Apple iTunes Lookup API** (with optional **Spotify Web API** integration).
 
+**Live Site:** [https://the-amdb.vercel.app](https://the-amdb.vercel.app)
+
 ---
 
 ## Key Features
@@ -65,6 +67,15 @@ npm run lint
 npm run build
 npm start
 ```
+
+---
+
+## Deployment
+
+Hosted on **Vercel** at [https://the-amdb.vercel.app](https://the-amdb.vercel.app).
+
+- Connected to GitHub for automatic production deployments on pushes to `main`.
+- Works out-of-the-box with no required environment variables; optionally set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in Vercel Project Settings for exact Spotify album URL lookup.
 
 ---
 
