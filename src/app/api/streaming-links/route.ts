@@ -11,6 +11,13 @@ interface StreamingLinksPayload {
   deezer: StreamingLinkResult;
 }
 
+interface ITunesAlbumResult {
+  wrapperType?: string;
+  collectionViewUrl?: string;
+  artistName?: string;
+  collectionName?: string;
+}
+
 // Verified direct Spotify album URLs for featured classics (used when Spotify API credentials aren't configured)
 const KNOWN_SPOTIFY_ALBUMS: Record<string, string> = {
   "12114240": "https://open.spotify.com/album/4LH4d3cOWNNsVw41Gqt2kv", // Dark Side of the Moon
@@ -82,9 +89,9 @@ async function resolveAppleMusicLink(
           { next: { revalidate: 86400 } }
         );
         if (res.ok) {
-          const data = await res.json();
+          const data = (await res.json()) as { results?: ITunesAlbumResult[] };
           const match = data.results?.find(
-            (r: any) => r.collectionViewUrl && r.wrapperType === "collection"
+            (r) => r.collectionViewUrl && r.wrapperType === "collection"
           );
           if (match?.collectionViewUrl) {
             return { url: match.collectionViewUrl, exact: true };
@@ -105,11 +112,11 @@ async function resolveAppleMusicLink(
         { next: { revalidate: 86400 } }
       );
       if (res.ok) {
-        const data = await res.json();
+        const data = (await res.json()) as { results?: ITunesAlbumResult[] };
         const normArtist = artist.toLowerCase();
         const normTitle = title.toLowerCase().replace(/\s*\(.*?\)\s*/g, "").trim();
 
-        const exactMatch = (data.results || []).find((r: any) => {
+        const exactMatch = (data.results || []).find((r) => {
           const rArtist = String(r.artistName || "").toLowerCase();
           const rTitle = String(r.collectionName || "").toLowerCase();
           return (

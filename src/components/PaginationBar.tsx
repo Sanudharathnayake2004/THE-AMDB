@@ -68,7 +68,7 @@ export default function PaginationBar({
       <div className="text-black/70">
         PAGE {currentPage < 10 ? `0${currentPage}` : currentPage} /{" "}
         {totalPages < 10 ? `0${totalPages}` : totalPages}
-        <span className="mx-2 text-black/35">//</span>
+        <span className="mx-2 text-black/35">{"//"}</span>
         SHOWING {startItem}–{endItem} OF {totalItems}
       </div>
 

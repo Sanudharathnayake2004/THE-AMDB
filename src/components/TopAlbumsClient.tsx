@@ -119,7 +119,7 @@ export default function TopAlbumsClient({
             <span className="text-black/60 hidden md:inline">
               {filteredAndSortedAlbums.length} ALBUMS · PAGE {safePage}/{totalPages}
             </span>
-            <span className="text-black/30 hidden md:inline">//</span>
+            <span className="text-black/30 hidden md:inline">{"//"}</span>
 
             <label className="inline-flex items-center gap-2">
               <span className="text-black/60">SORT:</span>
@@ -135,7 +135,7 @@ export default function TopAlbumsClient({
               </select>
             </label>
 
-            <span className="text-black/30">//</span>
+            <span className="text-black/30">{"//"}</span>
 
             <div className="inline-flex items-center gap-3">
               <button

@@ -210,7 +210,7 @@ export default function AlbumDetailClient({
             </p>
             {album.label && (
               <p className="text-[11px] uppercase tracking-[0.06em] text-[#7c7c76] mt-4">
-                LABEL: {album.label} //{" "}
+                LABEL: {album.label} {"//"}{" "}
                 {album.nb_tracks || album.tracks?.data?.length || 10} TRACKS
                 {album.duration ? ` // ${Math.floor(album.duration / 60)} MIN` : ""}
               </p>
@@ -434,7 +434,7 @@ export default function AlbumDetailClient({
                       </span>
                     </div>
                     <span className="text-[#777770]">
-                      {rev.author} // {rev.date}
+                      {rev.author} {"//"} {rev.date}
                     </span>
                   </div>
                   <p className="text-xs uppercase leading-[1.8] tracking-[0.04em] text-[#a6a6a0]">

@@ -3,6 +3,73 @@ import { CURATED_ALBUMS } from "./curatedAlbums";
 
 const DEEZER_BASE_URL = "https://api.deezer.com";
 
+interface DeezerTrackRaw {
+  id: number | string;
+  title: string;
+  title_short?: string;
+  duration: number;
+  track_position?: number;
+  rank?: number;
+  explicit_lyrics?: boolean;
+  preview?: string;
+  artist?: {
+    id: number | string;
+    name: string;
+  };
+}
+
+interface DeezerArtistRaw {
+  id: number | string;
+  name: string;
+  picture?: string;
+  picture_small?: string;
+  picture_medium?: string;
+  picture_big?: string;
+  picture_xl?: string;
+  nb_album?: number;
+  nb_fan?: number;
+  radio?: boolean;
+  tracklist?: string;
+  error?: unknown;
+}
+
+interface DeezerAlbumRaw {
+  id: number | string;
+  title: string;
+  upc?: string;
+  link?: string;
+  share?: string;
+  md5_image?: string;
+  cover?: string;
+  cover_small?: string;
+  cover_medium?: string;
+  cover_big?: string;
+  cover_xl?: string;
+  genre_id?: number;
+  genres?: {
+    data: Array<{ id: number; name: string }>;
+  };
+  label?: string;
+  nb_tracks?: number;
+  duration?: number;
+  fans?: number;
+  release_date?: string;
+  record_type?: string;
+  explicit_lyrics?: boolean;
+  artist?: {
+    id: number | string;
+    name: string;
+    picture?: string;
+    picture_medium?: string;
+    picture_big?: string;
+    picture_xl?: string;
+  };
+  tracks?: {
+    data: DeezerTrackRaw[];
+  };
+  error?: unknown;
+}
+
 // Official Deezer public genre IDs -> human-readable genre labels
 const DEEZER_GENRE_MAP: Record<number, string> = {
   132: "Pop",
@@ -78,14 +145,14 @@ export function enrichAlbumWithIMDbData(album: Album, rank?: number): Album {
   };
 }
 
-function formatDeezerAlbum(item: any, rank?: number): Album {
+function formatDeezerAlbum(item: DeezerAlbumRaw, rank?: number): Album {
   const mappedGenreName =
     typeof item.genre_id === "number" ? DEEZER_GENRE_MAP[item.genre_id] : undefined;
 
   const genres =
-    item.genres?.data?.length > 0
+    item.genres?.data && item.genres.data.length > 0
       ? item.genres
-      : mappedGenreName
+      : mappedGenreName && typeof item.genre_id === "number"
       ? { data: [{ id: item.genre_id, name: mappedGenreName }] }
       : undefined;
 
@@ -95,7 +162,7 @@ function formatDeezerAlbum(item: any, rank?: number): Album {
     upc: item.upc,
     link: item.link,
     share: item.share,
-    cover: item.cover_xl || item.cover_big || item.cover_medium || item.cover,
+    cover: item.cover_xl || item.cover_big || item.cover_medium || item.cover || "",
     cover_small: item.cover_small,
     cover_medium: item.cover_medium,
     cover_big: item.cover_big,
@@ -118,7 +185,7 @@ function formatDeezerAlbum(item: any, rank?: number): Album {
     genres,
     tracks: item.tracks
       ? {
-          data: item.tracks.data.map((t: any) => ({
+          data: item.tracks.data.map((t: DeezerTrackRaw) => ({
             id: t.id,
             title: t.title,
             title_short: t.title_short,
@@ -142,11 +209,11 @@ export async function getTrendingAlbums(): Promise<Album[]> {
       next: { revalidate: 3600 },
     });
     if (res.ok) {
-      const data = await res.json();
+      const data = (await res.json()) as { data?: DeezerAlbumRaw[] };
       if (data && data.data && data.data.length > 0) {
         return data.data
-          .filter((item: any) => Boolean(item.md5_image || item.cover_big))
-          .map((item: any, idx: number) => formatDeezerAlbum(item, idx + 1));
+          .filter((item) => Boolean(item.md5_image || item.cover_big))
+          .map((item, idx) => formatDeezerAlbum(item, idx + 1));
       }
     }
   } catch (err) {
@@ -184,14 +251,14 @@ export async function getTopRatedAlbums(): Promise<Album[]> {
       "Nina Simone",
     ];
 
-    const promises = searchQueries.map(async (query) => {
+    const promises = searchQueries.map(async (query): Promise<DeezerAlbumRaw[]> => {
       try {
         const res = await fetch(
           `${DEEZER_BASE_URL}/search/album?q=${encodeURIComponent(query)}&limit=14`,
           { next: { revalidate: 3600 } }
         );
         if (res.ok) {
-          const d = await res.json();
+          const d = (await res.json()) as { data?: DeezerAlbumRaw[] };
           return d.data || [];
         }
       } catch {
@@ -203,13 +270,13 @@ export async function getTopRatedAlbums(): Promise<Album[]> {
     const results = await Promise.all(promises);
     const flattened = results
       .flat()
-      .filter((item: any) => item && item.id && item.md5_image);
+      .filter((item) => Boolean(item && item.id && item.md5_image));
 
     if (flattened.length > 0) {
       const unique = Array.from(
-        new Map(flattened.map((a: any) => [a.id, a])).values()
+        new Map(flattened.map((a) => [a.id, a])).values()
       );
-      const mapped = unique.map((item: any, idx: number) =>
+      const mapped = unique.map((item, idx) =>
         formatDeezerAlbum(item, idx + 1)
       );
 
@@ -257,11 +324,11 @@ export async function searchArtists(
       { cache: "no-store" }
     );
     if (res.ok) {
-      const data = await res.json();
+      const data = (await res.json()) as { data?: DeezerArtistRaw[] };
       if (data && Array.isArray(data.data) && data.data.length > 0) {
         return data.data
-          .filter((item: any) => item && item.id && item.name)
-          .map((item: any): Artist => ({
+          .filter((item) => Boolean(item && item.id && item.name))
+          .map((item): Artist => ({
             id: item.id,
             name: item.name,
             picture: item.picture,
@@ -312,11 +379,11 @@ export async function searchAlbums(query: string): Promise<Album[]> {
       { cache: "no-store" }
     );
     if (res.ok) {
-      const data = await res.json();
+      const data = (await res.json()) as { data?: DeezerAlbumRaw[] };
       if (data && data.data && data.data.length > 0) {
         return data.data
-          .filter((item: any) => item && item.id && item.md5_image)
-          .map((item: any, idx: number) => formatDeezerAlbum(item, idx + 1));
+          .filter((item) => Boolean(item && item.id && item.md5_image))
+          .map((item, idx) => formatDeezerAlbum(item, idx + 1));
       }
     }
   } catch (err) {
@@ -368,7 +435,7 @@ export async function getAlbumById(id: string | number): Promise<Album | null> {
 }
 
 export async function getArtistDetails(artistId: string | number): Promise<{
-  artist: any;
+  artist: Artist | null;
   albums: Album[];
 }> {
   try {
@@ -377,14 +444,17 @@ export async function getArtistDetails(artistId: string | number): Promise<{
       fetch(`${DEEZER_BASE_URL}/artist/${artistId}/albums?limit=100`),
     ]);
 
-    let artistData = null;
+    let artistData: Artist | null = null;
     let albumsData: Album[] = [];
 
     if (artistRes.ok) {
-      artistData = await artistRes.json();
+      const parsedArtist = (await artistRes.json()) as DeezerArtistRaw | null;
+      if (parsedArtist && !parsedArtist.error && parsedArtist.id) {
+        artistData = parsedArtist;
+      }
     }
     if (albumsRes.ok) {
-      const albJson = await albumsRes.json();
+      const albJson = (await albumsRes.json()) as { data?: DeezerAlbumRaw[] };
       const artistFallback = artistData
         ? {
             id: artistData.id,
@@ -397,8 +467,8 @@ export async function getArtistDetails(artistId: string | number): Promise<{
         : undefined;
 
       albumsData = (albJson.data || [])
-        .filter((a: any) => a && a.id && a.md5_image)
-        .map((a: any, i: number) =>
+        .filter((a) => Boolean(a && a.id && a.md5_image))
+        .map((a, i) =>
           formatDeezerAlbum(
             {
               ...a,
